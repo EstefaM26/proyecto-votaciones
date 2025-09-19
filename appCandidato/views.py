@@ -34,6 +34,7 @@ def candidato(request):
         'page_obj': page_obj,
         'query': query,
     }
+    print(query)
     return render(request, 'appCandidato/panel_candidato.html',context)
 
 

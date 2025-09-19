@@ -28,21 +28,33 @@ def gestor(request):
     usuario = Usuario.objects.get(idUsuario=user_id)
     nombre_usuario = request.session.get('NombreUsuario')
     
+    tiempo_restante = "No hay fechas de votación registradas."
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
+    print('jajajaja')
     if ultima_fecha and ultima_fecha.fecha_fin:
         ahora = timezone.now().date()  
         fecha_fin = ultima_fecha.fecha_fin.date()  
         diferencia = fecha_fin - ahora  
-    if diferencia.days >= 0:
-        tiempo_restante = f'{diferencia.days} días'
+
+        if diferencia.days >= 0:
+            tiempo_restante = f'{diferencia.days} días'
+        else:
+            diferencia_negativa = ahora - fecha_fin
+            horas = diferencia_negativa.seconds // 3600
+            minutos = (diferencia_negativa.seconds % 3600) // 60
+            tiempo_restante = f"{horas} horas y {minutos} minutos."
     else:
-        horas = diferencia.seconds // 3600
-        minutos = (diferencia.seconds % 3600) // 60
-        tiempo_restante = f"{horas} horas y {minutos} minutos."
+        # Si no hay fecha, tiempo_restante ya tiene el mensaje predeterminado
+        pass
+
 
     votantes = Usuario.objects.filter(rol_id=3).count()
     candidatos = Usuario.objects.filter(rol_id=2).count()
-    votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
+    if ultima_fecha !=  None:
+        votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
+
+    else:
+        votos = 0
 
     if request.method == 'POST':
         form_type = request.POST.get('form_type')
@@ -131,10 +143,12 @@ def importar_votantes(request):
     nombre_usuario = request.session.get('NombreUsuario')
 
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
+    
     if ultima_fecha and ultima_fecha.fecha_fin:
         ahora = timezone.now().date()  
         fecha_fin = ultima_fecha.fecha_fin.date()  
         diferencia = fecha_fin - ahora  
+        
     if diferencia.days >= 0:
         tiempo_restante = f'{diferencia.days} días'
     else:

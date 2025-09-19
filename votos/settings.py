@@ -1,4 +1,6 @@
 from pathlib import Path
+import pymysql
+pymysql.install_as_MySQLdb()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -77,11 +79,11 @@ DEFAULT_FROM_EMAIL = 'inventariosena01@gmail.com'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'votaciones',
+        'NAME': 'Votaciones',
         'USER': 'root',
-        'PASSWORD': 'Al3xander2123**',
-        'HOST': 'localhost',
-        'PORT': 443,
+        'PASSWORD': 'Root123!',
+        'HOST': '127.0.0.1',
+        'PORT': '3306',
     }
 }
 
