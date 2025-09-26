@@ -28,7 +28,7 @@ INSTALLED_APPS = [
     'votos',
     'appGestor',
     'appCandidato',
-    'appVotante'
+    'appVotante',
 ]
 
 MIDDLEWARE = [
@@ -79,9 +79,9 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'votaciones',
         'USER': 'root',
-        'PASSWORD': 'Al3xander2123**',
+        'PASSWORD': '',
         'HOST': 'localhost',
-        'PORT': 443,
+        'PORT': 3306,
     }
 }
 

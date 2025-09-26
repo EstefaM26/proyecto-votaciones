@@ -7,6 +7,7 @@ from django.template.loader import render_to_string
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from .decorators import role_required
 #importaciones  python
 import string ,hashlib, random, openpyxl, json, pandas as pd
 from datetime import date, timedelta,datetime
@@ -19,7 +20,7 @@ from votos.views import login
 
 # Create your views here.
 
-
+@role_required(['gestor'])
 def gestor(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
@@ -27,22 +28,26 @@ def gestor(request):
     user_id = request.session.get('user_id')
     usuario = Usuario.objects.get(idUsuario=user_id)
     nombre_usuario = request.session.get('NombreUsuario')
+
+    tiempo_restante = None
+    votantes = 0
+    candidatos = 0
+    votos = 0
     
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
     if ultima_fecha and ultima_fecha.fecha_fin:
         ahora = timezone.now().date()  
         fecha_fin = ultima_fecha.fecha_fin.date()  
         diferencia = fecha_fin - ahora  
-    if diferencia.days >= 0:
-        tiempo_restante = f'{diferencia.days} días'
-    else:
-        horas = diferencia.seconds // 3600
-        minutos = (diferencia.seconds % 3600) // 60
-        tiempo_restante = f"{horas} horas y {minutos} minutos."
-
-    votantes = Usuario.objects.filter(rol_id=3).count()
-    candidatos = Usuario.objects.filter(rol_id=2).count()
-    votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
+        if diferencia.days >= 0:
+            tiempo_restante = f'{diferencia.days} días'
+        else:
+            horas = diferencia.seconds // 3600
+            minutos = (diferencia.seconds % 3600) // 60
+            tiempo_restante = f"{horas} horas y {minutos} minutos."
+            votantes = Usuario.objects.filter(rol_id=3).count()
+            candidatos = Usuario.objects.filter(rol_id=2).count()
+            votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
 
     if request.method == 'POST':
         form_type = request.POST.get('form_type')
@@ -94,10 +99,7 @@ def gestor(request):
 
         else:
             return JsonResponse({'success': False, 'text': 'Datos faltantes'})
-
-                            
-                    
-
+        
     usuarioForm = UsuarioForm()
     fechaVotacion = FechaVotacionForm()
     todos_usuarios = Usuario.objects.all().order_by('nombres_usuario')
@@ -440,3 +442,7 @@ def volver_candidato(request):
             return JsonResponse({"ok": False, "error": f"Error interno: {str(e)}"})
 
     return JsonResponse({"ok": False, "error": "Método no permitido"}, status=405)
+
+
+def no_autorizado(request):
+    return render(request, 'no_autorizado.html')

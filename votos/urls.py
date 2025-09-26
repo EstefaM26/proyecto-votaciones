@@ -2,14 +2,16 @@ from django.contrib import admin
 from django.urls import path, include
 from . import views
 
-
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.index, name='inicio'),
     path('login/', views.login, name='login'),
-    path('', include('appGestor.urls')),
     path('logout/', views.logout_view, name='logout'),
     path('detalles_candidato/<int:idCandidato>/', views.detalles_candidato, name='detalles_candidato'),
-    path('', include('appVotante.urls')),
-    path('', include('appCandidato.urls')),
+    path('no-autorizado/', views.no_autorizado, name='no_autorizado'),
+
+    # Rutas para cada aplicación con prefijos claros
+    path('gestor/', include(('appGestor.urls', 'appGestor'), namespace='appGestor')),
+    path('candidato/', include(('appCandidato.urls', 'appCandidato'), namespace='appCandidato')),
+    path('votante/', include(('appVotante.urls', 'appVotante'), namespace='appVotante')),
 ]

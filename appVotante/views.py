@@ -1,38 +1,60 @@
-from django.shortcuts import render, redirect
-from votos.views import login
-from votos.models import Usuario, Candidato, Propuesta
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Q
+from votos.models import Usuario, Candidato
+from appVotante.models import Voto
+from .decorators import role_required
 
-# Create your views here.
+# Vista principal del votante: lista de candidatos con búsqueda y paginación
+
+@role_required(['votante'])
 def votante_view(request):
-    if not request.session.get('is_authenticated'):
-        return redirect(login)
-    
-    user_id = request.session.get('user_id')
-    usuario = Usuario.objects.get(idUsuario=user_id)
-    nombre_usuario = request.session.get('NombreUsuario')
     query = request.GET.get('q', '')
+    candidatos = Candidato.objects.select_related('usuario', 'vacante') \
+                                   .prefetch_related('cualidades', 'propuesta_set') \
+                                   .all()
 
-    candidatos = Candidato.objects.select_related('usuario').prefetch_related('propuesta_set')
     if query:
-        candidatos = candidatos.filter(
-            Q(usuario__nombres_usuario__icontains=query) |
-            Q(usuario__apellidos_usuario__icontains=query)
-        )
+        candidatos = candidatos.filter(usuario__nombres_usuario__icontains=query)
 
-    # Paginación
-    paginator = Paginator(candidatos, 5) 
+    paginator = Paginator(candidatos, 6)  # 6 candidatos por página
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
-    context = {
-        'user_id': user_id,
-        'nombre_usuario': nombre_usuario,
-        'usuario': usuario,
+    return render(request, 'appVotante/panel_votante.html', {
         'page_obj': page_obj,
-        'query': query,
-    }
-    return render(request, 'appVotante/panel_votante.html', context)
+        'query': query
+    })
 
+
+# Vista para registrar un voto
+def votar(request, idCandidato):
+    candidato = get_object_or_404(Candidato, idCandidato=idCandidato)
+    votante_id = request.session.get('user_id')  # Debes tener el ID del usuario en sesión
+
+    if not votante_id:
+        messages.error(request, "⚠️ Debes iniciar sesión para votar.")
+        return redirect('login')  # Ajusta según tu URL de login
+
+    # Evitar que un votante vote más de una vez por el mismo candidato
+    if Voto.objects.filter(votante_id=votante_id, candidato=candidato).exists():
+        messages.warning(request, "⚠️ Ya votaste por este candidato.")
+    else:
+        Voto.objects.create(votante_id=votante_id, candidato=candidato)
+        messages.success(request, "✅ ¡Voto registrado correctamente!")
+
+    return redirect('appVotante:votante_view')  # Ajusta el nombre de la URL si es diferente
+
+
+# Vista para mostrar lista completa de candidatos (opcional)
+def lista_candidatos(request):
+    candidatos = Candidato.objects.select_related('usuario', 'vacante') \
+                                   .prefetch_related('cualidades', 'propuesta_set') \
+                                   .all()
+    return render(request, 'votante/lista_candidatos.html', {
+        'candidatos': candidatos
+    })
+
+def no_autorizado(request):
+    return render(request, 'no_autorizado.html')
 
