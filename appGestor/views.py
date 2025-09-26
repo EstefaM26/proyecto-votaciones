@@ -30,7 +30,8 @@ def gestor(request):
     
     tiempo_restante = "No hay fechas de votación registradas."
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
-    print('jajajaja')
+    if not ultima_fecha:
+        messages.warning(request, "No hay fechas de votación registradas.")
     if ultima_fecha and ultima_fecha.fecha_fin:
         ahora = timezone.now().date()  
         fecha_fin = ultima_fecha.fecha_fin.date()  
@@ -138,27 +139,31 @@ def gestor(request):
 def importar_votantes(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
-    
+
     user_id = request.session.get('user_id')
     nombre_usuario = request.session.get('NombreUsuario')
 
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
-    
+
+    tiempo_restante = None
+    votos = 0  # Inicializamos votos por si no hay fecha
+
     if ultima_fecha and ultima_fecha.fecha_fin:
-        ahora = timezone.now().date()  
-        fecha_fin = ultima_fecha.fecha_fin.date()  
-        diferencia = fecha_fin - ahora  
-        
-    if diferencia.days >= 0:
-        tiempo_restante = f'{diferencia.days} días'
-    else:
-        horas = diferencia.seconds // 3600
-        minutos = (diferencia.seconds % 3600) // 60
-        tiempo_restante = f"{horas} horas y {minutos} minutos."
+        ahora = timezone.now().date()
+        fecha_fin = ultima_fecha.fecha_fin.date()
+        diferencia = fecha_fin - ahora
+
+        if diferencia.days >= 0:
+            tiempo_restante = f'{diferencia.days} días'
+        else:
+            horas = diferencia.seconds // 3600
+            minutos = (diferencia.seconds % 3600) // 60
+            tiempo_restante = f"{horas} horas y {minutos} minutos."
+
+        votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
 
     votantes = Usuario.objects.filter(rol_id=3).count()
     candidatos = Usuario.objects.filter(rol_id=2).count()
-    votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
 
     if request.method == 'POST' and request.FILES.get('archivo'):
         archivo = request.FILES['archivo']
@@ -192,7 +197,7 @@ def importar_votantes(request):
                 if creado:
                     random_password = ''.join(random.choices(string.ascii_letters + string.digits, k=12))
                     hashed_password = hashlib.md5(random_password.encode()).hexdigest()
-                    
+
                     Password.objects.create(
                         Usuario=usuario,
                         password=hashed_password,
@@ -225,7 +230,7 @@ def importar_votantes(request):
 
         messages.success(request, f'Importación finalizada. Nuevos: {creados}, Existentes: {existentes}, Errores: {errores}')
         return redirect('appGestor:importar_votantes')
-    
+
     context = {
         'user_id': user_id,
         'nombre_usuario': nombre_usuario,
@@ -235,7 +240,6 @@ def importar_votantes(request):
         'candidatos': candidatos,
         'votos': votos,
     }
-
 
     return render(request, 'appGestor/importar_votantes.html', context)
 

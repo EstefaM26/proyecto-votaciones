@@ -46,7 +46,7 @@ function nuevoVotante() {
             const form = document.getElementById("form-nuevo-votante-swal");
             const formData = new FormData(form);
 
-            return fetch("", {
+            return fetch("/gestor/", {
                 method: "POST",
                 body: formData,
                 headers: {
