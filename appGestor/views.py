@@ -24,6 +24,8 @@ def gestor(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
     
+
+    
     user_id = request.session.get('user_id')
     usuario = Usuario.objects.get(idUsuario=user_id)
     nombre_usuario = request.session.get('NombreUsuario')
@@ -59,6 +61,10 @@ def gestor(request):
 
     if request.method == 'POST':
         form_type = request.POST.get('form_type')
+
+        print(">>> Entró al endpoint /gestor/ con método:", request.method)
+
+
 
         if form_type == 'usuario':
             usuarioForm = UsuarioForm(request.POST)
