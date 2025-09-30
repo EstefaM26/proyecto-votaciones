@@ -33,6 +33,7 @@ function fechaVotacion() {
 
 
 function nuevoVotante() {
+    console.log('mmgvo')
     const formHtml = document.getElementById("form-nuevo-votante-template").innerHTML;
 
     Swal.fire({
@@ -43,7 +44,8 @@ function nuevoVotante() {
         confirmButtonText: 'Guardar',
         cancelButtonText: 'Cancelar',
         preConfirm: () => {
-            const form = document.getElementById("form-nuevo-votante-swal");
+            // 👇 Agarramos el form dentro del modal
+            const form = Swal.getPopup().querySelector("#form-nuevo-votante-swal");
             const formData = new FormData(form);
 
             return fetch("/gestor/", {
@@ -52,17 +54,42 @@ function nuevoVotante() {
                 headers: {
                     'X-CSRFToken': formData.get('csrfmiddlewaretoken')
                 }
-            }).then(response => response.json())
-                .then(data => {
-                    if (!data.success) throw new Error(data.error || "Error al guardar");
-                }).then(() => {
-                    Swal.fire("Guardado", "El votante ha sido añadido.", "success").then(() => location.reload());
-                }).catch(error => {
-                    Swal.fire("Error", error.message, "error");
-                });
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Respuesta del backend:", data);
+
+                if (!data.success) {
+                    let mensajeError = "";
+                    if (typeof data.error === "object") {
+                        for (let campo in data.error) {
+                            mensajeError += `📌 ${campo}: ${data.error[campo].join(", ")}\n`;
+                        }
+                    } else {
+                        mensajeError = data.error;
+                    }
+                    Swal.showValidationMessage(mensajeError || "Error al no guardar");
+                    return false;
+                }
+
+                return data;
+            })
+            .catch(error => {
+                Swal.showValidationMessage(
+                    `Error en la petición: ${error.message}`
+                );
+            });
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire("Guardado", "El votante ha sido añadido.", "success")
+                 .then(() => location.reload());
         }
     });
 }
+
+
+
 
 
 

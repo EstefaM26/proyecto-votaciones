@@ -19,7 +19,7 @@ function RegistroInformacion() {
                 }
             }).then(response => response.json())
                 .then(data => {
-                    if (!data.success) throw new Error(data.error || "Error al guardar");
+                    if (!data.success) throw new Error(data.error || "Error al guardari");
                 }).then(() => {
                     Swal.fire("Guardado", "Datos  actualizados.", "success").then(() => location.reload());
                 }).catch(error => {

@@ -81,9 +81,9 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'Votaciones',
         'USER': 'root',
-        'PASSWORD': 'Root123!',
+        'PASSWORD': 'primera01',
         'HOST': '127.0.0.1',
-        'PORT': '3306',
+        'PORT': '3307',
     }
 }
 

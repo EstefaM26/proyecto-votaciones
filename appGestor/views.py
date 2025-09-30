@@ -71,7 +71,7 @@ def gestor(request):
             if usuarioForm.is_valid():
                 numero_documento = usuarioForm.cleaned_data['numero_documento']
                 if Usuario.objects.filter(numero_documento=numero_documento).exists():
-                    return JsonResponse({'error': False, 'error': 'El número de documento ya está registrado.'})
+                    return JsonResponse({'success': False, 'error': 'El número de documento ya está registrado.'})
                 else:
                     usuario = usuarioForm.save()
 
@@ -101,7 +101,8 @@ def gestor(request):
 
                     return JsonResponse({'success': True})
             else:
-                return JsonResponse({'success': False, 'errors': usuarioForm.errors})
+                print(usuarioForm.errors)
+                return JsonResponse({'success': False, 'error': usuarioForm.errors})
 
         elif form_type == 'fecha':
             fechaVotacion = FechaVotacionForm(request.POST)
@@ -109,7 +110,7 @@ def gestor(request):
                 fechaVotacion.save()
                 return JsonResponse({'success': True})
             else:
-                return JsonResponse({'success': False, 'errors': fechaVotacion.errors})
+                return JsonResponse({'success': False, 'error': fechaVotacion.errors})
 
         else:
             return JsonResponse({'success': False, 'text': 'Datos faltantes'})
