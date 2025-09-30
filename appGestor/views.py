@@ -59,13 +59,15 @@ def gestor(request):
 
     if request.method == 'POST':
         form_type = request.POST.get('form_type')
+        print('Form type recibido:', form_type)
 
+        print('pasa por el post')
         if form_type == 'usuario':
             usuarioForm = UsuarioForm(request.POST)
             if usuarioForm.is_valid():
                 numero_documento = usuarioForm.cleaned_data['numero_documento']
                 if Usuario.objects.filter(numero_documento=numero_documento).exists():
-                    return JsonResponse({'error': False, 'error': 'El número de documento ya está registrado.'})
+                    return JsonResponse({'success': False, 'error': 'El número de documento ya está registradoo.'})
                 else:
                     usuario = usuarioForm.save()
 
@@ -95,7 +97,8 @@ def gestor(request):
 
                     return JsonResponse({'success': True})
             else:
-                return JsonResponse({'success': False, 'errors': usuarioForm.errors})
+                print("Errores del formulario:", usuarioForm.errors)
+                return JsonResponse({'success': False, 'error': str(usuarioForm.errors)})
 
         elif form_type == 'fecha':
             fechaVotacion = FechaVotacionForm(request.POST)
