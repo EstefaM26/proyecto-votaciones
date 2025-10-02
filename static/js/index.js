@@ -33,7 +33,8 @@ function fechaVotacion() {
 }
 
 function nuevoVotante() {
-    console.log('mmgvo')
+    console.log('Abriendo modal de nuevo votante');
+
     const formHtml = document.getElementById("form-nuevo-votante-template").innerHTML;
 
     Swal.fire({
@@ -43,10 +44,13 @@ function nuevoVotante() {
         focusConfirm: false,
         confirmButtonText: 'Guardar',
         cancelButtonText: 'Cancelar',
+
         preConfirm: () => {
-            // 👇 Agarramos el form dentro del modal
             const form = Swal.getPopup().querySelector("#form-nuevo-votante-swal");
             const formData = new FormData(form);
+
+            // 👇 Limpiar errores anteriores
+            form.querySelectorAll(".form-error").forEach(el => el.remove());
 
             return fetch("/gestor/", {
                 method: "POST",
@@ -60,33 +64,39 @@ function nuevoVotante() {
                 console.log("Respuesta del backend:", data);
 
                 if (!data.success) {
-                    let mensajeError = "";
-                    if (typeof data.error === "object") {
-                        for (let campo in data.error) {
-                            mensajeError += `📌 ${campo}: ${data.error[campo].join(", ")}\n`;
+                    if (data.errors) {
+                        for (let campo in data.errors) {
+                            const mensaje = data.errors[campo][0];
+                            const input = form.querySelector(`[name="${campo}"]`);
+                            if (input) {
+                                const errorDiv = document.createElement('div');
+                                errorDiv.className = 'form-error text-red-500 text-sm mt-1';
+                                errorDiv.textContent = mensaje;
+                                input.insertAdjacentElement('afterend', errorDiv);
+                            }
                         }
+                        return false; // No cerrar el modal
                     } else {
-                        mensajeError = data.error;
+                        Swal.showValidationMessage(data.error || "Error al guardar");
+                        return false;
                     }
-                    Swal.showValidationMessage(mensajeError || "Error al no guardar");
-                    return false;
                 }
 
                 return data;
             })
             .catch(error => {
-                Swal.showValidationMessage(
-                    `Error en la petición: ${error.message}`
-                );
+                Swal.showValidationMessage(`Error en la petición: ${error.message}`);
             });
         }
     }).then((result) => {
         if (result.isConfirmed) {
             Swal.fire("Guardado", "El votante ha sido añadido.", "success")
-                 .then(() => location.reload());
+                .then(() => location.reload());
         }
     });
 }
+
+
 
 
 

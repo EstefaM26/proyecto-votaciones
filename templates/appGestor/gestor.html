@@ -155,9 +155,55 @@
                         <form id="form-nuevo-votante-swal" method="POST">
                             {% csrf_token %}
                             <input type="hidden" name="form_type" value="usuario">
-                            {{ usuarioForm.as_p }}
+
+                            <div class="form-group">
+                                {{ usuarioForm.nombres_usuario.label_tag }}
+                                {{ usuarioForm.nombres_usuario }}
+                            </div>
+
+                            <div class="form-group">
+                                {{ usuarioForm.apellidos_usuario.label_tag }}
+                                {{ usuarioForm.apellidos_usuario }}
+                            </div>
+
+                            <div class="form-group">
+                                {{ usuarioForm.numero_documento.label_tag }}
+                                {{ usuarioForm.numero_documento }}
+                            </div>
+
+                            <div class="form-group">
+                                {{ usuarioForm.email_usuario.label_tag }}
+                                {{ usuarioForm.email_usuario }}
+                            </div>
+
+                            <div class="form-group">
+                                {{ usuarioForm.numero_celular.label_tag }}
+                                {{ usuarioForm.numero_celular }}
+                            </div>
+
+                            <div class="form-group">
+                                {{ usuarioForm.Estado.label_tag }}
+                                {{ usuarioForm.Estado }}
+                            </div>
+
+                            <div class="form-group">
+                                {{ usuarioForm.Ficha.label_tag }}
+                                {{ usuarioForm.Ficha }}
+                            </div>
+
+                            <div class="form-group">
+                                {{ usuarioForm.idTipoDocumento.label_tag }}
+                                {{ usuarioForm.idTipoDocumento }}
+                            </div>
+
+                            <div class="form-group">
+                                {{ usuarioForm.rol.label_tag }}
+                                {{ usuarioForm.rol }}
+                            </div>
                         </form>
                     </script>
+
+
 
                     <a href="{% url 'appGestor:importar_votantes' %}"><button 
                         class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">

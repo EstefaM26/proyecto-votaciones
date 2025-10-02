@@ -24,6 +24,8 @@ def gestor(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
     
+
+    
     user_id = request.session.get('user_id')
     usuario = Usuario.objects.get(idUsuario=user_id)
     nombre_usuario = request.session.get('NombreUsuario')
@@ -61,13 +63,23 @@ def gestor(request):
         form_type = request.POST.get('form_type')
         print('Form type recibido:', form_type)
 
+
         print('pasa por el post')
+
+        print(">>> Entró al endpoint /gestor/ con método:", request.method)
+
+
+
+
         if form_type == 'usuario':
             usuarioForm = UsuarioForm(request.POST)
             if usuarioForm.is_valid():
                 numero_documento = usuarioForm.cleaned_data['numero_documento']
                 if Usuario.objects.filter(numero_documento=numero_documento).exists():
+
                     return JsonResponse({'success': False, 'error': 'El número de documento ya está registradoo.'})
+
+
                 else:
                     usuario = usuarioForm.save()
 
@@ -81,7 +93,7 @@ def gestor(request):
                         fecha_vencimiento=date.today() + timedelta(days=90)
                     )
                     html_content = render_to_string('correos/contrasena.html', {
-                        'nombre': usuario.nombres_usuario,
+                        'nombre': usuario.numero_documento,
                         'correo': usuario.email_usuario,
                         'contrasena': random_password,
                     })
@@ -98,7 +110,10 @@ def gestor(request):
                     return JsonResponse({'success': True})
             else:
                 print("Errores del formulario:", usuarioForm.errors)
-                return JsonResponse({'success': False, 'error': str(usuarioForm.errors)})
+                return JsonResponse({'success': False, 'errors': usuarioForm.errors})
+
+                
+
 
         elif form_type == 'fecha':
             fechaVotacion = FechaVotacionForm(request.POST)
@@ -106,7 +121,7 @@ def gestor(request):
                 fechaVotacion.save()
                 return JsonResponse({'success': True})
             else:
-                return JsonResponse({'success': False, 'errors': fechaVotacion.errors})
+                return JsonResponse({'success': False, 'error': fechaVotacion.errors})
 
         else:
             return JsonResponse({'success': False, 'text': 'Datos faltantes'})
