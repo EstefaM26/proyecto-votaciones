@@ -83,10 +83,22 @@
                             Ver perfil completo
                         </a>
                     </div>
+                    
+
                 </div>
             </div>
             {% endfor %}
         </div>
+        {% for candidato in candidatos %}
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">{{ candidato.nombre_candidato }}</h5>
+        <p class="card-text">{{ candidato.propuesta }}</p>
+        <a href="{% url 'appVotante:votar' candidato.id %}" class="btn btn-primary">Votar</a>
+    </div>
+</div>
+{% endfor %}
+
         <!-- Paginación -->
         <div class="mt-10 flex justify-center">
             <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">

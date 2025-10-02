@@ -30,7 +30,7 @@ INSTALLED_APPS = [
     'votos',
     'appGestor',
     'appCandidato',
-    'appVotante'
+    'appVotante',
 ]
 
 MIDDLEWARE = [

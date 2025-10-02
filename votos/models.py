@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
+
 #roles gestor, candidato, votante
 class Roles(models.Model):
     idRol = models.AutoField(primary_key=True)

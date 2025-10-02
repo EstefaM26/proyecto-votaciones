@@ -5,8 +5,12 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from .forms import Actualizar_foto, ActualizarPropuesta
 from django.http import JsonResponse
+from .decorators import role_required
+
 
 # Create your views here.
+
+@role_required(['candidato'])
 def candidato(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
@@ -90,3 +94,6 @@ def registro_informacion(request):
     }
 
     return render(request, 'appCandidato/registro_informacion.html', context)
+
+def no_autorizado(request):
+    return render(request, 'no_autorizado.html')
