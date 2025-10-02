@@ -52,7 +52,7 @@ function nuevoVotante() {
             // 👇 Limpiar errores anteriores
             form.querySelectorAll(".form-error").forEach(el => el.remove());
 
-            return fetch("/gestor/", {
+            return fetch("/gestor/gestor/", {
                 method: "POST",
                 body: formData,
                 headers: {

@@ -31,6 +31,7 @@ def gestor(request):
     usuario = Usuario.objects.get(idUsuario=user_id)
     nombre_usuario = request.session.get('NombreUsuario')
     
+    tiempo_restante = "No hay fechas de votación registradas."
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
     if not ultima_fecha:
         messages.warning(request, "No hay fechas de votación registradas.")
@@ -44,13 +45,14 @@ def gestor(request):
             horas = diferencia.seconds // 3600
             minutos = (diferencia.seconds % 3600) // 60
             tiempo_restante = f"{horas} horas y {minutos} minutos."
-            votantes = Usuario.objects.filter(rol_id=3).count()
-            candidatos = Usuario.objects.filter(rol_id=2).count()
+            
             votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
 
     else:
         votos = 0
 
+    votantes = Usuario.objects.filter(rol_id=3).count()
+    candidatos = Usuario.objects.filter(rol_id=2).count()
     if request.method == 'POST':
         form_type = request.POST.get('form_type')
         print('Form type recibido:', form_type)
