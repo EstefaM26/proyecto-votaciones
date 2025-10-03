@@ -5,6 +5,7 @@ from votos.models import Usuario, Candidato
 from appVotante.models import Voto
 from .decorators import role_required
 
+
 # Vista principal del votante: lista de candidatos con búsqueda y paginación
 
 @role_required(['votante'])
@@ -13,6 +14,8 @@ def votante_view(request):
     candidatos = Candidato.objects.select_related('usuario', 'vacante') \
                                    .prefetch_related('cualidades', 'propuesta_set') \
                                    .all()
+                                   
+
 
     if query:
         candidatos = candidatos.filter(usuario__nombres_usuario__icontains=query)
@@ -26,6 +29,10 @@ def votante_view(request):
         'query': query
     })
 
+
+def panel_votante(request):
+    candidatos = Candidato.objects.filter(propuesta__isnull=False).distinct()
+    return render(request, "panel_votante.html", {"candidatos": candidatos})
 
 # Vista para registrar un voto
 def votar(request, idCandidato):

@@ -16,6 +16,11 @@ from .forms import FechaVotacionForm, UsuarioForm, NuevoCandidatoForm
 from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Estado, Ficha, Roles, Candidato, Propuesta
 from votos.utils import generar_password
 from votos.views import login
+import logging
+from django.utils import timezone
+
+logger = logging.getLogger(__name__)
+
 
 
 # Create your views here.
@@ -91,6 +96,7 @@ def gestor(request):
                         'correo': usuario.email_usuario,
                         'contrasena': random_password,
                     })
+                    print(f'Contraseña plana: {random_password}')
 
                     email = EmailMultiAlternatives(
                         subject='Bienvenido al Sistema de Inventario',
