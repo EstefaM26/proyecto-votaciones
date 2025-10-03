@@ -81,6 +81,6 @@ for u in usuarios_prueba:
             'fecha_vencimiento': datetime.now() + timedelta(days=90),
         }
     )
-    print(f"Usuario: {usuario.email_usuario}, Contraseña: {u['password']} (plana), MD5: {password_md5}")
+    print(f"Usuario: {usuario.numero_documento}, Contraseña: {u['password']} (plana), MD5: {password_md5}")
 
 print("Inserción completa.")

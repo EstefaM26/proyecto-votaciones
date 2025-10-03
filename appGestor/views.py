@@ -87,8 +87,8 @@ def gestor(request):
                         fecha_vencimiento=date.today() + timedelta(days=90)
                     )
                     html_content = render_to_string('correos/contrasena.html', {
-                        'nombre': usuario.numero_documento,
-                        'correo': usuario.email_usuario,
+                        'nombre': usuario.nombres_usuario,
+                        'numero de documento': usuario.numero_documento,
                         'contrasena': random_password,
                     })
 

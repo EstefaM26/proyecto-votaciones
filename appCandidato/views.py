@@ -113,3 +113,46 @@ def registro_informacion(request):
 
 def no_autorizado(request):
     return render(request, 'no_autorizado.html')
+
+
+def validar_candidatos_completos(request):
+    candidatos_incompletos = []
+
+    # Recorremos todos los candidatos
+    for candidato in Candidato.objects.all():
+        faltantes = []
+
+        # Verificar si tiene foto
+        if not candidato.foto:
+            faltantes.append("foto")
+
+        # Verificar si tiene al menos una propuesta
+        propuestas = Propuesta.objects.filter(candidato=candidato)
+        if not propuestas.exists():
+            faltantes.append("propuesta")
+        else:
+            # Verificar que todas las propuestas tengan título y descripción
+            for propuesta in propuestas:
+                if not propuesta.titulo or not propuesta.descripcion:
+                    faltantes.append("propuesta_incompleta")
+                    break
+
+        # Si hay elementos faltantes, agregar a la lista
+        if faltantes:
+            candidatos_incompletos.append({
+                'id': candidato.idCandidato,
+                'nombre': f"{candidato.usuario.nombres_usuario} {candidato.usuario.apellidos_usuario}",
+                'faltantes': list(set(faltantes)),
+            })
+
+    if candidatos_incompletos:
+        return JsonResponse({
+            'status': 'incompleto',
+            'mensaje': 'Hay candidatos con información incompleta.',
+            'candidatos': candidatos_incompletos
+        })
+
+    return JsonResponse({
+        'status': 'completo',
+        'mensaje': 'Todos los candidatos tienen foto y al menos una propuesta válida.'
+    })
