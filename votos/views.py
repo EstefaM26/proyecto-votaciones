@@ -12,6 +12,7 @@ from django.db.models import Q
 
 
 def index(request):
+    print('servi carechimba')
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
     tiempo_restante = None
     fecha_fin_js = None 
