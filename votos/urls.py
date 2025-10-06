@@ -1,4 +1,14 @@
 from django.contrib import admin
+from django.conf import settings
+from django.conf.urls.static import static
+
+urlpatterns = [
+    # tus rutas aquí
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
 from django.urls import path, include
 from . import views
 
@@ -15,3 +25,6 @@ urlpatterns = [
     path('candidato/', include(('appCandidato.urls', 'appCandidato'), namespace='appCandidato')),
     path('votante/', include(('appVotante.urls', 'appVotante'), namespace='appVotante')),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

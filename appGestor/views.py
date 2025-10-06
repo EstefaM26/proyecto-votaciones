@@ -16,6 +16,10 @@ from .forms import FechaVotacionForm, UsuarioForm, NuevoCandidatoForm
 from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Estado, Ficha, Roles, Candidato, Propuesta
 from votos.utils import generar_password
 from votos.views import login
+from votos.utils import generar_password
+
+
+# Ahora esta contraseña cumple siempre con las reglas
 
 
 # Create your views here.
@@ -78,7 +82,7 @@ def gestor(request):
                     usuario = usuarioForm.save()
 
 
-                    random_password = ''.join(random.choices(string.ascii_letters + string.digits, k=12))
+                    random_password = generar_password()
                     hashed_password = hashlib.md5(random_password.encode()).hexdigest()
                     Password.objects.create(
                         Usuario=usuario,

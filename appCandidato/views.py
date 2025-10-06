@@ -11,6 +11,13 @@ from datetime import datetime, timedelta
 
 
 
+from django.http import HttpResponse
+
+def prueba_autenticacion(request):
+    if request.user.is_authenticated:
+        return HttpResponse(f"Estás autenticado como {request.user.username}")
+    else:
+        return HttpResponse("NO estás autenticado")
 
 
 # Create your views here.
@@ -19,6 +26,10 @@ from datetime import datetime, timedelta
 def candidato(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
+    
+    print("Usuario:", request.session['user_id'])
+    print("Autenticado:", request.user.is_authenticated)
+
     
     user_id = request.session.get('user_id')
     usuario = Usuario.objects.get(idUsuario=user_id)
@@ -115,44 +126,83 @@ def no_autorizado(request):
     return render(request, 'no_autorizado.html')
 
 
-def validar_candidatos_completos(request):
-    candidatos_incompletos = []
+"""def validar_mi_informacion(request):
+    
+    if not request.user.is_authenticated:
+        return JsonResponse({'status': 'no_autenticado'}, status=403)
 
-    # Recorremos todos los candidatos
-    for candidato in Candidato.objects.all():
-        faltantes = []
+    try:
+        candidato = Candidato.objects.get(usuario=request.user)
+    except Candidato.DoesNotExist:
+        return JsonResponse({'status': 'no_es_candidato'}, status=404)
 
-        # Verificar si tiene foto
-        if not candidato.foto:
-            faltantes.append("foto")
+    faltantes = []
 
-        # Verificar si tiene al menos una propuesta
-        propuestas = Propuesta.objects.filter(candidato=candidato)
-        if not propuestas.exists():
-            faltantes.append("propuesta")
-        else:
-            # Verificar que todas las propuestas tengan título y descripción
-            for propuesta in propuestas:
-                if not propuesta.titulo or not propuesta.descripcion:
-                    faltantes.append("propuesta_incompleta")
-                    break
+    if not candidato.foto:
+        faltantes.append("foto")
 
-        # Si hay elementos faltantes, agregar a la lista
-        if faltantes:
-            candidatos_incompletos.append({
+    propuestas = Propuesta.objects.filter(candidato=candidato)
+    if not propuestas.exists():
+        faltantes.append("propuesta")
+    else:
+        for propuesta in propuestas:
+            if not propuesta.titulo or not propuesta.descripcion:
+                faltantes.append("propuesta_incompleta")
+                break
+
+    if faltantes:
+        return JsonResponse({
+            'status': 'incompleto',
+            'mensaje': 'Tu información está incompleta.',
+            'candidatos': [{
                 'id': candidato.idCandidato,
                 'nombre': f"{candidato.usuario.nombres_usuario} {candidato.usuario.apellidos_usuario}",
                 'faltantes': list(set(faltantes)),
-            })
-
-    if candidatos_incompletos:
-        return JsonResponse({
-            'status': 'incompleto',
-            'mensaje': 'Hay candidatos con información incompleta.',
-            'candidatos': candidatos_incompletos
+            }]
         })
 
     return JsonResponse({
         'status': 'completo',
-        'mensaje': 'Todos los candidatos tienen foto y al menos una propuesta válida.'
+        'mensaje': 'Tu información está completa.'
+    })
+"""
+
+def validar_mi_informacion(request):
+    user_id = request.session.get('user_id')
+    if not user_id:
+        return JsonResponse({'status': 'no_autenticado'}, status=403)
+
+    try:
+        candidato = Candidato.objects.get(usuario__idUsuario=user_id)
+    except Candidato.DoesNotExist:
+        return JsonResponse({'status': 'no_es_candidato'}, status=404)
+
+    faltantes = []
+
+    if not candidato.foto:
+        faltantes.append("foto")
+
+    propuestas = Propuesta.objects.filter(candidato=candidato)
+    if not propuestas.exists():
+        faltantes.append("propuesta")
+    else:
+        for propuesta in propuestas:
+            if not propuesta.titulo or not propuesta.descripcion:
+                faltantes.append("propuesta_incompleta")
+                break
+
+    if faltantes:
+        return JsonResponse({
+            'status': 'incompleto',
+            'mensaje': 'Tu información está incompleta.',
+            'candidatos': [{
+                'id': candidato.idCandidato,
+                'nombre': f"{candidato.usuario.nombres_usuario} {candidato.usuario.apellidos_usuario}",
+                'faltantes': list(set(faltantes)),
+            }]
+        })
+
+    return JsonResponse({
+        'status': 'completo',
+        'mensaje': 'Tu información está completa.'
     })

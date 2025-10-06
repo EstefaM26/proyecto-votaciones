@@ -13,7 +13,51 @@
     <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
+
+
+<script>
+  // Manejo del botón "atrás" del navegador
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      window.location.reload();
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    fetch('/candidato/validar_mi_informacion/', {
+      credentials: 'include'  // <--- Aquí está la clave
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'incompleto') {
+          let mensaje = "Tu información está incompleta:\n\n";
+          data.candidatos.forEach(candidato => {
+            mensaje += `• ${candidato.nombre}: faltan ${candidato.faltantes.join(", ")}\n`;
+          });
+
+          Swal.fire({
+            title: '¡Información incompleta!',
+            text: mensaje,
+            icon: 'warning',
+            confirmButtonText: 'Ir a completar datos',
+            allowOutsideClick: false,
+            allowEscapeKey: false
+          }).then((result) => {
+            if (result.isConfirmed) {
+              window.location.href = "/candidato/registro_informacion/";
+            }
+          });
+        }
+      })
+      .catch(error => {
+        console.error('Error en la validación:', error);
+      });
+  });
+</script>
+
+
 
 <body class="bg-gray-100 min-h-screen">
     {% include 'components/users/nav.html' %}
