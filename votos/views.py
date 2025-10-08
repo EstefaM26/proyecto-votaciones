@@ -13,6 +13,14 @@ from django.db.models import Q
 
 def index(request):
     print('servi carechimba')
+    user_id = request.session.get('user_id')
+    nombre_usuario = request.session.get('NombreUsuario')
+
+    if user_id is None:
+        print('No hay Sesiones')
+    else:
+        print(user_id, nombre_usuario)
+    
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
     tiempo_restante = None
     fecha_fin_js = None 

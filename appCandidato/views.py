@@ -6,7 +6,7 @@ from django.db.models import Q
 from .forms import Actualizar_foto, ActualizarPropuesta
 from django.http import JsonResponse
 from .decorators import role_required
-
+from django.utils.timezone import now
 from datetime import datetime, timedelta
 
 
@@ -173,15 +173,30 @@ def validar_mi_informacion(request):
         return JsonResponse({'status': 'no_autenticado'}, status=403)
 
     try:
-        candidato = Candidato.objects.get(usuario__idUsuario=user_id)
-    except Candidato.DoesNotExist:
-        return JsonResponse({'status': 'no_es_candidato'}, status=404)
+        usuario = Usuario.objects.get(idUsuario=user_id)
+    except Usuario.DoesNotExist:
+        return JsonResponse({'status': 'no_encontrado'}, status=404)
+
+    # Verifica si el usuario tiene rol de candidato (ajusta el ID según tu DB)
+    if usuario.rol.nombre.lower() != 'candidato':
+        return JsonResponse({'status': 'no_es_candidato'}, status=403)
+
+    # Intenta obtener el candidato, o créalo si no existe
+    candidato, creado = Candidato.objects.get_or_create(
+        usuario=usuario,
+        defaults={
+            # Puedes asignar una fecha de fin provisional (por ejemplo, 7 días después)
+            'fin_postulacion': now() + timedelta(days=7),
+        }
+    )
 
     faltantes = []
 
+    # Verifica si falta la foto
     if not candidato.foto:
         faltantes.append("foto")
 
+    # Verifica si tiene al menos una propuesta completa
     propuestas = Propuesta.objects.filter(candidato=candidato)
     if not propuestas.exists():
         faltantes.append("propuesta")
@@ -197,7 +212,7 @@ def validar_mi_informacion(request):
             'mensaje': 'Tu información está incompleta.',
             'candidatos': [{
                 'id': candidato.idCandidato,
-                'nombre': f"{candidato.usuario.nombres_usuario} {candidato.usuario.apellidos_usuario}",
+                'nombre': f"{usuario.nombres_usuario} {usuario.apellidos_usuario}",
                 'faltantes': list(set(faltantes)),
             }]
         })

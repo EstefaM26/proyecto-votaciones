@@ -18,16 +18,17 @@
 
 
 <script>
-  // Manejo del botón "atrás" del navegador
-  window.addEventListener('pageshow', function (event) {
-    if (event.persisted) {
+  // Recarga la página si se vuelve a ella con el botón "atrás" del navegador
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted || performance.getEntriesByType("navigation")[0].type === "back_forward") {
+      // Esto cubre más navegadores, incluyendo Chrome
       window.location.reload();
     }
   });
 
   document.addEventListener('DOMContentLoaded', function () {
     fetch('/candidato/validar_mi_informacion/', {
-      credentials: 'include'  // <--- Aquí está la clave
+      credentials: 'include'
     })
       .then(response => response.json())
       .then(data => {
@@ -56,6 +57,7 @@
       });
   });
 </script>
+
 
 
 

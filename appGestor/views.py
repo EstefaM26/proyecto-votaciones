@@ -92,10 +92,10 @@ def gestor(request):
                     )
                     html_content = render_to_string('correos/contrasena.html', {
                         'nombre': usuario.nombres_usuario,
-                        'numero de documento': usuario.numero_documento,
+                        'numero_documento': usuario.numero_documento,
                         'contrasena': random_password,
                     })
-
+                    print(usuario.numero_documento)
                     email = EmailMultiAlternatives(
                         subject='Bienvenido al Sistema de Inventario',
                         body='Este correo requiere un visor HTML.',
@@ -220,8 +220,8 @@ def importar_votantes(request):
 
                     html_content = render_to_string('correos/contrasena.html', {
                         'nombre': usuario.nombres_usuario,
-                        'correo': usuario.email_usuario,
-                        'contrasena': random_password,
+                        'Numero de Documento': usuario.numero_documento,
+                        'Contrasena': random_password,
                     })
 
                     email = EmailMultiAlternatives(
