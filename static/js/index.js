@@ -1,3 +1,4 @@
+
 function fechaVotacion() {
     const formHtml = document.getElementById("form-fecha-votacion-template").innerHTML;
 
@@ -20,7 +21,7 @@ function fechaVotacion() {
                 }
             }).then(response => response.json())
                 .then(data => {
-                    if (!data.success) throw new Error(data.error || "Error al guardar");
+                    if (!data.success) throw new Error(data.error || "Error al guardara");
                        
                 }).then(() => {
                     Swal.fire("Guardado", "El votante ha sido añadido.", "success").then(() => location.reload());
@@ -31,8 +32,9 @@ function fechaVotacion() {
     });
 }
 
-
 function nuevoVotante() {
+    console.log('Abriendo modal de nuevo votante');
+
     const formHtml = document.getElementById("form-nuevo-votante-template").innerHTML;
 
     Swal.fire({
@@ -42,27 +44,63 @@ function nuevoVotante() {
         focusConfirm: false,
         confirmButtonText: 'Guardar',
         cancelButtonText: 'Cancelar',
+
         preConfirm: () => {
-            const form = document.getElementById("form-nuevo-votante-swal");
+            const form = Swal.getPopup().querySelector("#form-nuevo-votante-swal");
             const formData = new FormData(form);
 
-            return fetch("", {
+            // 👇 Limpiar errores anteriores
+            form.querySelectorAll(".form-error").forEach(el => el.remove());
+
+            return fetch("/gestor/gestor/", {
                 method: "POST",
                 body: formData,
                 headers: {
                     'X-CSRFToken': formData.get('csrfmiddlewaretoken')
                 }
-            }).then(response => response.json())
-                .then(data => {
-                    if (!data.success) throw new Error(data.error || "Error al guardar");
-                }).then(() => {
-                    Swal.fire("Guardado", "El votante ha sido añadido.", "success").then(() => location.reload());
-                }).catch(error => {
-                    Swal.fire("Error", error.message, "error");
-                });
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Respuesta del backend:", data);
+
+                if (!data.success) {
+                    if (data.errors) {
+                        for (let campo in data.errors) {
+                            const mensaje = data.errors[campo][0];
+                            const input = form.querySelector(`[name="${campo}"]`);
+                            if (input) {
+                                const errorDiv = document.createElement('div');
+                                errorDiv.className = 'form-error text-red-500 text-sm mt-1';
+                                errorDiv.textContent = mensaje;
+                                input.insertAdjacentElement('afterend', errorDiv);
+                            }
+                        }
+                        return false; // No cerrar el modal
+                    } else {
+                        Swal.showValidationMessage(data.error || "Error al guardar");
+                        return false;
+                    }
+                }
+
+                return data;
+            })
+            .catch(error => {
+                Swal.showValidationMessage(`Error en la petición: ${error.message}`);
+            });
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire("Guardado", "El votante ha sido añadido.", "success")
+                .then(() => location.reload());
         }
     });
 }
+
+
+
+
+
+
 
 
 

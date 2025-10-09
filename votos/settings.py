@@ -1,9 +1,14 @@
 from pathlib import Path
 import pymysql
+import os
+
 pymysql.install_as_MySQLdb()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'MEDIA_ROOT')
 
 
 # Quick-start development settings - unsuitable for production
@@ -30,7 +35,7 @@ INSTALLED_APPS = [
     'votos',
     'appGestor',
     'appCandidato',
-    'appVotante'
+    'appVotante',
 ]
 
 MIDDLEWARE = [

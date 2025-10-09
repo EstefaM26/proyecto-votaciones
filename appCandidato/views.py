@@ -5,8 +5,17 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from .forms import Actualizar_foto, ActualizarPropuesta
 from django.http import JsonResponse
+from .decorators import role_required
+
+from datetime import datetime, timedelta
+
+
+
+
 
 # Create your views here.
+
+@role_required(['candidato'])
 def candidato(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
@@ -38,21 +47,32 @@ def candidato(request):
     return render(request, 'appCandidato/panel_candidato.html',context)
 
 
-
 def registro_informacion(request):
     if not request.session.get('is_authenticated'):
-        return redirect(login)
-    
+        return redirect('login')  # asegúrate que 'login' sea el nombre correcto de tu vista/login
+
     user_id = request.session.get('user_id')
     usuario = Usuario.objects.get(idUsuario=user_id)
     nombre_usuario = request.session.get('NombreUsuario')
-    candidato = Candidato.objects.get(usuario=usuario)
-    
-   
+
+    fin_postulacion = datetime.now() + timedelta(days=30)  # fecha 30 días después
+
+    # Verifica si usuario tiene rol candidato
+    if usuario.rol_id != 2:
+        return JsonResponse({
+            "success": False,
+            "mensaje": "El usuario no tiene rol de candidato."
+        })
+
+    # Intenta obtener el candidato o crear si no existe
     try:
         candidato = Candidato.objects.get(usuario=usuario)
     except Candidato.DoesNotExist:
-        return JsonResponse({"success": False, "mensaje": "No existe candidato para este usuario."})
+        candidato = Candidato.objects.create(
+            usuario=usuario,
+            fin_postulacion=fin_postulacion
+        )
+        print("🟢 Candidato creado automáticamente:", candidato.idCandidato)  # o cualquier campo que quieras mostrar
 
     if request.method == 'POST':
         form_type = request.POST.get('form_type')
@@ -67,26 +87,29 @@ def registro_informacion(request):
                 return JsonResponse({"success": True, "mensaje": "Foto actualizada correctamente"})
             else:
                 return JsonResponse({"success": False, "mensaje": form_foto.errors})
-            
+
         elif form_type == 'form_propuesta':
-                print("Formulario de propuesta recibido")
-                form_propuesta = ActualizarPropuesta(request.POST, request.FILES) 
-                if form_propuesta.is_valid():
-                    propuesta = form_propuesta.save(commit=False)  
-                    propuesta.candidato = candidato  
-                    propuesta.save()  
-                    print("Propuesta guardada:", propuesta.titulo)
-                    return JsonResponse({"success": True, "mensaje": "Propuesta registrada correctamente."})
-                else:
-                    print("Errores:", form_propuesta.errors)
-                    return JsonResponse({"success": False, "mensaje": form_propuesta.errors})
+            print("Formulario de propuesta recibido")
+            form_propuesta = ActualizarPropuesta(request.POST, request.FILES)
+            if form_propuesta.is_valid():
+                propuesta = form_propuesta.save(commit=False)
+                propuesta.candidato = candidato
+                propuesta.save()
+                print("Propuesta guardada:", propuesta.titulo)
+                return JsonResponse({"success": True, "mensaje": "Propuesta registrada correctamente."})
+            else:
+                print("Errores:", form_propuesta.errors)
+                return JsonResponse({"success": False, "mensaje": form_propuesta.errors})
 
     context = {
         'user_id': user_id,
         'nombre_usuario': nombre_usuario,
         'usuario': usuario,
         'form_foto': Actualizar_foto(instance=candidato),
-        'form_propuesta': ActualizarPropuesta(instance=candidato),
+        'form_propuesta': ActualizarPropuesta(),
     }
 
     return render(request, 'appCandidato/registro_informacion.html', context)
+
+def no_autorizado(request):
+    return render(request, 'no_autorizado.html')

@@ -7,6 +7,7 @@ from django.template.loader import render_to_string
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from .decorators import role_required
 #importaciones  python
 import string ,hashlib, random, openpyxl, json, pandas as pd
 from datetime import date, timedelta,datetime
@@ -19,10 +20,12 @@ from votos.views import login
 
 # Create your views here.
 
-
+@role_required(['gestor'])
 def gestor(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
+    
+
     
     user_id = request.session.get('user_id')
     usuario = Usuario.objects.get(idUsuario=user_id)
@@ -30,41 +33,47 @@ def gestor(request):
     
     tiempo_restante = "No hay fechas de votación registradas."
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
-    print('jajajaja')
+    if not ultima_fecha:
+        messages.warning(request, "No hay fechas de votación registradas.")
     if ultima_fecha and ultima_fecha.fecha_fin:
         ahora = timezone.now().date()  
         fecha_fin = ultima_fecha.fecha_fin.date()  
         diferencia = fecha_fin - ahora  
-
         if diferencia.days >= 0:
             tiempo_restante = f'{diferencia.days} días'
         else:
-            diferencia_negativa = ahora - fecha_fin
-            horas = diferencia_negativa.seconds // 3600
-            minutos = (diferencia_negativa.seconds % 3600) // 60
+            horas = diferencia.seconds // 3600
+            minutos = (diferencia.seconds % 3600) // 60
             tiempo_restante = f"{horas} horas y {minutos} minutos."
-    else:
-        # Si no hay fecha, tiempo_restante ya tiene el mensaje predeterminado
-        pass
-
-
-    votantes = Usuario.objects.filter(rol_id=3).count()
-    candidatos = Usuario.objects.filter(rol_id=2).count()
-    if ultima_fecha !=  None:
-        votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
+            
+            votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
 
     else:
         votos = 0
 
+    votantes = Usuario.objects.filter(rol_id=3).count()
+    candidatos = Usuario.objects.filter(rol_id=2).count()
     if request.method == 'POST':
         form_type = request.POST.get('form_type')
+        print('Form type recibido:', form_type)
+
+
+        print('pasa por el post')
+
+        print(">>> Entró al endpoint /gestor/ con método:", request.method)
+
+
+
 
         if form_type == 'usuario':
             usuarioForm = UsuarioForm(request.POST)
             if usuarioForm.is_valid():
                 numero_documento = usuarioForm.cleaned_data['numero_documento']
                 if Usuario.objects.filter(numero_documento=numero_documento).exists():
-                    return JsonResponse({'error': False, 'error': 'El número de documento ya está registrado.'})
+
+                    return JsonResponse({'success': False, 'error': 'El número de documento ya está registradoo.'})
+
+
                 else:
                     usuario = usuarioForm.save()
 
@@ -78,7 +87,7 @@ def gestor(request):
                         fecha_vencimiento=date.today() + timedelta(days=90)
                     )
                     html_content = render_to_string('correos/contrasena.html', {
-                        'nombre': usuario.nombres_usuario,
+                        'nombre': usuario.numero_documento,
                         'correo': usuario.email_usuario,
                         'contrasena': random_password,
                     })
@@ -94,7 +103,11 @@ def gestor(request):
 
                     return JsonResponse({'success': True})
             else:
+                print("Errores del formulario:", usuarioForm.errors)
                 return JsonResponse({'success': False, 'errors': usuarioForm.errors})
+
+                
+
 
         elif form_type == 'fecha':
             fechaVotacion = FechaVotacionForm(request.POST)
@@ -102,14 +115,11 @@ def gestor(request):
                 fechaVotacion.save()
                 return JsonResponse({'success': True})
             else:
-                return JsonResponse({'success': False, 'errors': fechaVotacion.errors})
+                return JsonResponse({'success': False, 'error': fechaVotacion.errors})
 
         else:
             return JsonResponse({'success': False, 'text': 'Datos faltantes'})
-
-                            
-                    
-
+        
     usuarioForm = UsuarioForm()
     fechaVotacion = FechaVotacionForm()
     todos_usuarios = Usuario.objects.all().order_by('nombres_usuario')
@@ -138,27 +148,31 @@ def gestor(request):
 def importar_votantes(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
-    
+
     user_id = request.session.get('user_id')
     nombre_usuario = request.session.get('NombreUsuario')
 
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
-    
+
+    tiempo_restante = None
+    votos = 0  # Inicializamos votos por si no hay fecha
+
     if ultima_fecha and ultima_fecha.fecha_fin:
-        ahora = timezone.now().date()  
-        fecha_fin = ultima_fecha.fecha_fin.date()  
-        diferencia = fecha_fin - ahora  
-        
-    if diferencia.days >= 0:
-        tiempo_restante = f'{diferencia.days} días'
-    else:
-        horas = diferencia.seconds // 3600
-        minutos = (diferencia.seconds % 3600) // 60
-        tiempo_restante = f"{horas} horas y {minutos} minutos."
+        ahora = timezone.now().date()
+        fecha_fin = ultima_fecha.fecha_fin.date()
+        diferencia = fecha_fin - ahora
+
+        if diferencia.days >= 0:
+            tiempo_restante = f'{diferencia.days} días'
+        else:
+            horas = diferencia.seconds // 3600
+            minutos = (diferencia.seconds % 3600) // 60
+            tiempo_restante = f"{horas} horas y {minutos} minutos."
+
+        votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
 
     votantes = Usuario.objects.filter(rol_id=3).count()
     candidatos = Usuario.objects.filter(rol_id=2).count()
-    votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
 
     if request.method == 'POST' and request.FILES.get('archivo'):
         archivo = request.FILES['archivo']
@@ -192,7 +206,7 @@ def importar_votantes(request):
                 if creado:
                     random_password = ''.join(random.choices(string.ascii_letters + string.digits, k=12))
                     hashed_password = hashlib.md5(random_password.encode()).hexdigest()
-                    
+
                     Password.objects.create(
                         Usuario=usuario,
                         password=hashed_password,
@@ -225,7 +239,7 @@ def importar_votantes(request):
 
         messages.success(request, f'Importación finalizada. Nuevos: {creados}, Existentes: {existentes}, Errores: {errores}')
         return redirect('appGestor:importar_votantes')
-    
+
     context = {
         'user_id': user_id,
         'nombre_usuario': nombre_usuario,
@@ -235,7 +249,6 @@ def importar_votantes(request):
         'candidatos': candidatos,
         'votos': votos,
     }
-
 
     return render(request, 'appGestor/importar_votantes.html', context)
 
@@ -454,3 +467,7 @@ def volver_candidato(request):
             return JsonResponse({"ok": False, "error": f"Error interno: {str(e)}"})
 
     return JsonResponse({"ok": False, "error": "Método no permitido"}, status=405)
+
+
+def no_autorizado(request):
+    return render(request, 'no_autorizado.html')

@@ -13,7 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
     <meta name="csrf-token" content="{{ csrf_token }}">
-    <script src="{% static 'js/index.js' %}"></script>
+    
     <script>
         const buscarUsuarioUrl = "{% url 'appGestor:buscar_usuario' %}";
     </script>
@@ -168,7 +168,7 @@ function volverCandidato(idUsuario) {
     });
 }
 </script>
-
+<script src="{% static 'js/index.js' %}"></script>
 </body>
 
 </html>
