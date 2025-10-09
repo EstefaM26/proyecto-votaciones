@@ -9,6 +9,7 @@ from django.utils import timezone
 from votos.models import Usuario, Candidato, Propuesta
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.views.decorators.cache import never_cache
 
 
 def index(request):
@@ -42,7 +43,23 @@ def index(request):
     }
     return render(request, 'index.html', context)
 
+@never_cache
 def login(request):
+    if request.session.get('user_id'):
+        rol = request.session.get('rol') # Asegúrate de que el rol se guarda correctamente en el login exitoso
+
+        if rol == 'gestor':
+            return redirect('appGestor:gestor')
+        elif rol == 'candidato':
+            return redirect('appCandidato:candidato')
+        elif rol == 'votante':
+            return redirect('appVotante:panel_votante')
+        else:
+            # Si el rol no se encuentra o es desconocido, puedes redirigir a la página principal o a cerrar sesión.
+            messages.warning(request, 'Su sesión está activa, pero el rol es desconocido.')
+            return redirect('inicio')
+    
+    
     if request.method == 'POST':
         form = LoginForm(request.POST)
         if form.is_valid():

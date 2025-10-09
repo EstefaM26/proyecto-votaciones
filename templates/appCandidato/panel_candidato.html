@@ -62,7 +62,7 @@
 
 
 <body class="bg-gray-100 min-h-screen">
-    {% include 'components/users/nav.html' %}
+{% include 'components/users/nav.html' with foto_perfil=candidato_actual.foto_url %}
     <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <div class="pb-5 border-b border-gray-200 mb-6">
             <h1 class="text-3xl mb-8 font-bold leading-tight text-gray-900">Configura tu perfil</h1>

@@ -36,6 +36,14 @@ def candidato(request):
     nombre_usuario = request.session.get('NombreUsuario')
     query = request.GET.get('q', '')
 
+    candidato_actual = None
+    try:
+        # Nota: Asume que hay una relación de uno a uno o que solo puede haber un Candidato por Usuario
+        candidato_actual = Candidato.objects.get(usuario=usuario) 
+    except Candidato.DoesNotExist:
+        # Esto podría ocurrir si el usuario tiene rol 'candidato' pero aún no se ha creado el registro
+        print(f"⚠️ El usuario {usuario.username} no tiene un registro de Candidato.")
+    
     candidatos = Candidato.objects.select_related('usuario').prefetch_related('propuesta_set')
     if query:
         candidatos = candidatos.filter(
@@ -51,6 +59,7 @@ def candidato(request):
         'user_id': user_id,
         'nombre_usuario': nombre_usuario,
         'usuario': usuario,
+        'candidato_actual': candidato_actual,
         'page_obj': page_obj,
         'query': query,
     }
