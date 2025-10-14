@@ -39,7 +39,9 @@ def index(request):
     context = {
         'ultima_fecha': ultima_fecha,
         'tiempo_restante': tiempo_restante,
-        'fecha_fin_js': fecha_fin_js
+        'fecha_fin_js': fecha_fin_js,
+        'usuario_logueado': user_id is not None,
+        'nombre_usuario': nombre_usuario
     }
     return render(request, 'index.html', context)
 
