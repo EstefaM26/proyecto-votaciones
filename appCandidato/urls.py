@@ -7,6 +7,10 @@ app_name = 'appCandidato'
 urlpatterns = [
     path('candidato/', views.candidato, name='candidato'),
     path('registro_informacion/', views.registro_informacion, name='registro_informacion'),
+    path('mis-propuestas/', views.mis_propuestas, name='mis_propuestas'),
+    path('propuesta/crear/', views.crear_propuesta, name='crear_propuesta'),
+    path('propuesta/editar/<int:id_propuesta>/', views.editar_propuesta, name='editar_propuesta'),
+    path('propuesta/eliminar/<int:id_propuesta>/', views.eliminar_propuesta, name='eliminar_propuesta'),
     path('no-autorizado/', views.no_autorizado, name='no_autorizado'),
     
 ]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
