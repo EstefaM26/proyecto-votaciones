@@ -20,5 +20,8 @@ def validar_contrasena(password):
     return True
 
 def generar_password():
-    return ''.join(random.choices(string.ascii_letters + string.digits, k=8))
-
+    caracteres = string.ascii_letters + string.digits  # agrega símbolos si quieres
+    while True:
+        password = ''.join(random.choices(caracteres, k=8))
+        if validar_contrasena(password):
+            return password

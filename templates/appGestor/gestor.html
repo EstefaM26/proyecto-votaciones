@@ -103,13 +103,13 @@
             <div class="mt-6 bg-white rounded-lg shadow-sm p-6">
                 <h3 class="text-lg font-semibold text-gray-800 mb-4">Acciones Rápidas</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    <button onclick="nuevoCandidato()"
-                        class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-2">
-                            <i class="fas fa-user-plus text-green-600"></i>
-                        </div>
-                        <a href="{% url 'appGestor:votantes' %}"><p class="text-sm font-medium text-gray-700">Añadir Candidato</p></a>
-                    </button>
+                     <a href="{% url 'appGestor:votantes' %}" 
+          class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                     <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-2">
+                         <i class="fas fa-user-plus text-green-600"></i>
+                      </div>
+                    <p class="text-sm font-medium text-gray-700">Añadir Candidato</p>
+                </a>
                     <script type="text/template" id="form-nuevo-candidato-template">
                         <div class="mb-4">
                             <input type="text" id="busqueda-doc" placeholder="Buscar por número de documento" class="border rounded px-3 py-2 w-64">
@@ -117,7 +117,7 @@
                         </div>
                         <div id="resultado-busqueda"></div>
                     </script> 
-                    <button
+                      <button
                         class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                         <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-2">
                             <i class="fas fa-download text-blue-600"></i>
@@ -204,14 +204,13 @@
                     </script>
 
 
-
-                    <a href="{% url 'appGestor:importar_votantes' %}"><button 
-                        class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-2">
-                            <i class="fas fa-file-import mr-2 text-black"></i>
-                        </div>
-                        <p class="text-sm font-medium text-gray-700">Importar Votantes</p>
-                    </button></a>
+       <a href="{% url 'appGestor:importar_votantes' %}" 
+            class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+             <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+                 <i class="fas fa-file-import mr-2 text-black"></i>
+              </div>
+              <p class="text-sm font-medium text-gray-700">Importar Votantes</p>
+         </a>
                     <button
                         class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
                         onclick="fechaVotacion()">
