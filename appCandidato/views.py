@@ -6,11 +6,18 @@ from django.db.models import Q
 from .forms import Actualizar_foto, ActualizarPropuesta
 from django.http import JsonResponse
 from .decorators import role_required
-
+from django.utils.timezone import now
 from datetime import datetime, timedelta
 
 
 
+from django.http import HttpResponse
+
+def prueba_autenticacion(request):
+    if request.user.is_authenticated:
+        return HttpResponse(f"Estás autenticado como {request.user.username}")
+    else:
+        return HttpResponse("NO estás autenticado")
 
 
 # Create your views here.
@@ -20,11 +27,23 @@ def candidato(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
     
+    print("Usuario:", request.session['user_id'])
+    print("Autenticado:", request.user.is_authenticated)
+
+    
     user_id = request.session.get('user_id')
     usuario = Usuario.objects.get(idUsuario=user_id)
     nombre_usuario = request.session.get('NombreUsuario')
     query = request.GET.get('q', '')
 
+    candidato_actual = None
+    try:
+        # Nota: Asume que hay una relación de uno a uno o que solo puede haber un Candidato por Usuario
+        candidato_actual = Candidato.objects.get(usuario=usuario) 
+    except Candidato.DoesNotExist:
+        # Esto podría ocurrir si el usuario tiene rol 'candidato' pero aún no se ha creado el registro
+        print(f"⚠️ El usuario {usuario.username} no tiene un registro de Candidato.")
+    
     candidatos = Candidato.objects.select_related('usuario').prefetch_related('propuesta_set')
     if query:
         candidatos = candidatos.filter(
@@ -40,6 +59,7 @@ def candidato(request):
         'user_id': user_id,
         'nombre_usuario': nombre_usuario,
         'usuario': usuario,
+        'candidato_actual': candidato_actual,
         'page_obj': page_obj,
         'query': query,
     }
@@ -113,3 +133,93 @@ def registro_informacion(request):
 
 def no_autorizado(request):
     return render(request, 'no_autorizado.html')
+
+
+
+
+def validar_mi_informacion(request):
+    user_id = request.session.get('user_id')
+    if not user_id:
+        return JsonResponse({'status': 'no_autenticado'}, status=403)
+
+    try:
+        usuario = Usuario.objects.get(idUsuario=user_id)
+    except Usuario.DoesNotExist:
+        return JsonResponse({'status': 'no_encontrado'}, status=404)
+
+    # Verifica si el usuario tiene rol de candidato (ajusta el ID según tu DB)
+    if usuario.rol.nombre.lower() != 'candidato':
+        return JsonResponse({'status': 'no_es_candidato'}, status=403)
+
+    # Intenta obtener el candidato, o créalo si no existe
+    candidato, creado = Candidato.objects.get_or_create(
+        usuario=usuario,
+        defaults={
+            # Puedes asignar una fecha de fin provisional (por ejemplo, 7 días después)
+            'fin_postulacion': now() + timedelta(days=7),
+        }
+    )
+
+    faltantes = []
+
+    # Verifica si falta la foto
+    if not candidato.foto:
+        faltantes.append("foto")
+
+    # Verifica si tiene al menos una propuesta completa
+    propuestas = Propuesta.objects.filter(candidato=candidato)
+    if not propuestas.exists():
+        faltantes.append("propuesta")
+    else:
+        for propuesta in propuestas:
+            if not propuesta.titulo or not propuesta.descripcion:
+                faltantes.append("propuesta_incompleta")
+                break
+
+    if faltantes:
+        return JsonResponse({
+            'status': 'incompleto',
+            'mensaje': 'Tu información está incompleta.',
+            'candidatos': [{
+                'id': candidato.idCandidato,
+                'nombre': f"{usuario.nombres_usuario} {usuario.apellidos_usuario}",
+                'faltantes': list(set(faltantes)),
+            }]
+        })
+
+    return JsonResponse({
+        'status': 'completo',
+        'mensaje': 'Tu información está completa.'
+    })
+
+
+
+def actualizar_perfil(request):
+    user_id = request.session.get('user_id')
+    if not user_id:
+        return redirect('login')
+
+    usuario = Usuario.objects.get(idUsuario=user_id)
+    candidato, created = Candidato.objects.get_or_create(usuario=usuario)
+
+    if request.method == 'POST':
+        foto = request.FILES.get('foto')
+        vacante = request.POST.get('vacante')
+        cualidades = request.POST.get('cualidades')
+
+        if foto:
+            candidato.foto = foto
+        if vacante:
+            candidato.vacante = vacante
+        if cualidades:
+            candidato.cualidades = cualidades
+
+        candidato.save()
+        return redirect('appCandidato:candidato')  # Redirige al panel
+
+    context = {
+        'usuario': usuario,
+        'candidato': candidato,
+    }
+    return render(request, 'appCandidato/actualizar_perfil.html', context)
+

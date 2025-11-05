@@ -8,7 +8,7 @@ pymysql.install_as_MySQLdb()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'MEDIA_ROOT')
+MEDIA_ROOT = os.path.join(BASE_DIR, 'MEDIA_ROOT' 'media')
 
 
 # Quick-start development settings - unsuitable for production
@@ -84,7 +84,7 @@ DEFAULT_FROM_EMAIL = 'inventariosena01@gmail.com'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'Votaciones',
+        'NAME': 'votaciones',
         'USER': 'root',
         'PASSWORD': '',
         'HOST': '127.0.0.1',

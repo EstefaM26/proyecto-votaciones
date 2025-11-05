@@ -84,3 +84,48 @@ for u in usuarios_prueba:
     print(f"Usuario: {usuario.email_usuario}, Contraseña: {u['password']} (plana), MD5: {password_md5}")
 
 print("Inserción completa.")
+
+# Crear candidato de prueba SIN foto ni propuesta
+from votos.models import Candidato, Postulacion
+
+# Obtener usuario con rol candidato (el que creamos nuevo)
+usuario_prueba, _ = Usuario.objects.get_or_create(
+    Estado=estado_activo,
+    Ficha=ficha,
+    nombres_usuario='Laura',
+    apellidos_usuario='Ruiz',
+    idTipoDocumento=tipo_doc_cc,
+    numero_documento=44556677,
+    email_usuario='laura@example.com',
+    numero_celular=3005566778,
+    rol=rol_candidato,
+)
+
+# Asignar contraseña al usuario Laura
+if validar_contrasena('Laura1234'):
+    password_md5 = hashlib.md5('Laura1234'.encode('utf-8')).hexdigest()
+    Password.objects.update_or_create(
+        Usuario=usuario_prueba,
+        defaults={
+            'password': password_md5,
+            'fecha_vencimiento': datetime.now() + timedelta(days=90),
+        }
+    )
+    print("Contraseña asignada a Laura: Laura1234 (plana)")
+else:
+    print("La contraseña de Laura no cumple con los requisitos.")
+
+# Crear candidato asociado (sin foto ni propuesta)
+# Si no tienes vacantes, puedes dejarlo en None o usar una existente
+vacante = Postulacion.objects.first()  # Usa una vacante ya existente si hay
+Candidato.objects.get_or_create(
+    usuario=usuario_prueba,
+    defaults={
+        'fin_postulacion': datetime.now() + timedelta(days=7),
+        'vacante': vacante,
+        'foto': None,
+    }
+)
+
+print("Candidato de prueba (sin foto ni propuesta) creado correctamente.")
+
