@@ -85,7 +85,8 @@ function nuevoVotante() {
                 return data;
             })
             .catch(error => {
-                Swal.showValidationMessage(`Error en la petición: ${error.message}`);
+                console.error("Error completo:", error);
+                Swal.showValidationMessage(`Error en la petición: ${error.message}. Revisa la consola para más detalles.`);
             });
         }
     }).then((result) => {

@@ -86,3 +86,8 @@ Este proyecto está bajo la licencia MIT. Puedes usarlo, modificarlo y distribui
          -votante
 
 3). Para que se haga todo automaticamente se ha creado un script en un archivo llamado insertar_datos.py que esta situado en la carpeta llamada scripts de la siguiente manera se ejecuta el script para asi insertar los datos minimos para que el programa funcione
+
+
+
+
+contraseña: 81dc9bdb52d04dc20036dbd8313ed055

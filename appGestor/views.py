@@ -24,106 +24,102 @@ from votos.utils import generar_password
 
 # Create your views here.
 
+from django.views.decorators.csrf import csrf_exempt
+
 @role_required(['gestor'])
+@csrf_exempt
 def gestor(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
-    
 
-    
     user_id = request.session.get('user_id')
     usuario = Usuario.objects.get(idUsuario=user_id)
     nombre_usuario = request.session.get('NombreUsuario')
-    
+
     tiempo_restante = "No hay fechas de votación registradas."
+    votos = 0
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
+
     if not ultima_fecha:
         messages.warning(request, "No hay fechas de votación registradas.")
-    if ultima_fecha and ultima_fecha.fecha_fin:
-        ahora = timezone.now().date()  
-        fecha_fin = ultima_fecha.fecha_fin.date()  
-        diferencia = fecha_fin - ahora  
+    elif ultima_fecha.fecha_fin:
+        ahora = timezone.now().date()
+        fecha_fin = ultima_fecha.fecha_fin.date()
+        diferencia = fecha_fin - ahora
+
         if diferencia.days >= 0:
             tiempo_restante = f'{diferencia.days} días'
         else:
             horas = diferencia.seconds // 3600
             minutos = (diferencia.seconds % 3600) // 60
             tiempo_restante = f"{horas} horas y {minutos} minutos."
-            
-            votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
 
-    else:
-        votos = 0
+        votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
 
     votantes = Usuario.objects.filter(rol_id=3).count()
     candidatos = Usuario.objects.filter(rol_id=2).count()
+
     if request.method == 'POST':
         form_type = request.POST.get('form_type')
         print('Form type recibido:', form_type)
+        print('>>> Entró al endpoint /gestor/ con método POST')
 
-
-        print('pasa por el post')
-
-        print(">>> Entró al endpoint /gestor/ con método:", request.method)
-
-
-
-
-        if form_type == 'usuario':
-            usuarioForm = UsuarioForm(request.POST)
-            if usuarioForm.is_valid():
-                numero_documento = usuarioForm.cleaned_data['numero_documento']
-                if Usuario.objects.filter(numero_documento=numero_documento).exists():
-
-                    return JsonResponse({'success': False, 'error': 'El número de documento ya está registradoo.'})
-
-
-                else:
+        try:
+            if form_type == 'usuario':
+                usuarioForm = UsuarioForm(request.POST)
+                if usuarioForm.is_valid():
+                    numero_documento = usuarioForm.cleaned_data['numero_documento']
+                    if Usuario.objects.filter(numero_documento=numero_documento).exists():
+                        return JsonResponse({'success': False, 'error': 'El número de documento ya está registrado.'})
+                    
                     usuario = usuarioForm.save()
-
 
                     random_password = generar_password()
                     hashed_password = hashlib.md5(random_password.encode()).hexdigest()
+
                     Password.objects.create(
                         Usuario=usuario,
                         password=hashed_password,
                         fecha_creacion=date.today(),
                         fecha_vencimiento=date.today() + timedelta(days=90)
                     )
+
                     html_content = render_to_string('correos/contrasena.html', {
                         'nombre': usuario.nombres_usuario,
                         'numero_documento': usuario.numero_documento,
                         'contrasena': random_password,
                     })
-                    print(usuario.numero_documento)
+
                     email = EmailMultiAlternatives(
-                        subject='Bienvenido al Sistema de Inventario',
+                        subject='Bienvenido al Sistema de Votaciones',
                         body='Este correo requiere un visor HTML.',
-                        from_email='inventariosena01@gmail.com',  
+                        from_email='inventariosena01@gmail.com',
                         to=[usuario.email_usuario],
-                        )
+                    )
                     email.attach_alternative(html_content, "text/html")
                     email.send()
 
                     return JsonResponse({'success': True})
+                else:
+                    print("Errores del formulario:", usuarioForm.errors)
+                    return JsonResponse({'success': False, 'errors': usuarioForm.errors})
+
+            elif form_type == 'fecha':
+                fechaVotacion = FechaVotacionForm(request.POST)
+                if fechaVotacion.is_valid():
+                    fechaVotacion.save()
+                    return JsonResponse({'success': True})
+                else:
+                    return JsonResponse({'success': False, 'error': fechaVotacion.errors})
+
             else:
-                print("Errores del formulario:", usuarioForm.errors)
-                return JsonResponse({'success': False, 'errors': usuarioForm.errors})
+                return JsonResponse({'success': False, 'error': 'Tipo de formulario no reconocido'})
 
-                
+        except Exception as e:
+            print(f"Error inesperado en gestor: {str(e)}")
+            return JsonResponse({'success': False, 'error': f'Error interno del servidor: {str(e)}'})
 
-
-        elif form_type == 'fecha':
-            fechaVotacion = FechaVotacionForm(request.POST)
-            if fechaVotacion.is_valid():
-                fechaVotacion.save()
-                return JsonResponse({'success': True})
-            else:
-                return JsonResponse({'success': False, 'error': fechaVotacion.errors})
-
-        else:
-            return JsonResponse({'success': False, 'text': 'Datos faltantes'})
-        
+    # Si no es POST, mostramos la vista normalmente
     usuarioForm = UsuarioForm()
     fechaVotacion = FechaVotacionForm()
     todos_usuarios = Usuario.objects.all().order_by('nombres_usuario')
@@ -142,7 +138,6 @@ def gestor(request):
         'todos_usuarios': todos_usuarios,
         'roles': roles,
         'usuario': usuario,
-        
     }
 
     return render(request, 'appGestor/gestor.html', context)
@@ -225,14 +220,15 @@ def importar_votantes(request):
                     })
 
                     email = EmailMultiAlternatives(
-                        subject='Bienvenido al Sistema de Votaciones',
+                        subject='Bienvenido al Sistema de Votaciones - Contraseña de acceso',
                         body='Este correo requiere un visor HTML.',
-                        from_email='inventariosena01@gmail.com',
+                        from_email='inventariosena01@gmail.com',  
                         to=[usuario.email_usuario],
                     )
                     email.attach_alternative(html_content, "text/html")
                     email.send()
 
+                    # ...
                     creados += 1
                 else:
                     existentes += 1
