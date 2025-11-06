@@ -148,103 +148,6 @@ def no_autorizado(request):
     return render(request, 'no_autorizado.html')
 
 
-<<<<<<< HEAD
-"""def validar_mi_informacion(request):
-    
-    if not request.user.is_authenticated:
-        return JsonResponse({'status': 'no_autenticado'}, status=403)
-
-    try:
-        candidato = Candidato.objects.get(usuario=request.user)
-    except Candidato.DoesNotExist:
-        return JsonResponse({'status': 'no_es_candidato'}, status=404)
-
-    faltantes = []
-
-    if not candidato.foto:
-        faltantes.append("foto")
-
-    propuestas = Propuesta.objects.filter(candidato=candidato)
-    if not propuestas.exists():
-        faltantes.append("propuesta")
-    else:
-        for propuesta in propuestas:
-            if not propuesta.titulo or not propuesta.descripcion:
-                faltantes.append("propuesta_incompleta")
-                break
-
-    if faltantes:
-        return JsonResponse({
-            'status': 'incompleto',
-            'mensaje': 'Tu información está incompleta.',
-            'candidatos': [{
-                'id': candidato.idCandidato,
-                'nombre': f"{candidato.usuario.nombres_usuario} {candidato.usuario.apellidos_usuario}",
-                'faltantes': list(set(faltantes)),
-            }]
-        })
-
-    return JsonResponse({
-        'status': 'completo',
-        'mensaje': 'Tu información está completa.'
-    })
-"""
-
-def validar_mi_informacion(request):
-    user_id = request.session.get('user_id')
-    if not user_id:
-        return JsonResponse({'status': 'no_autenticado'}, status=403)
-
-    try:
-        usuario = Usuario.objects.get(idUsuario=user_id)
-    except Usuario.DoesNotExist:
-        return JsonResponse({'status': 'no_encontrado'}, status=404)
-
-    # Verifica si el usuario tiene rol de candidato (ajusta el ID según tu DB)
-    if usuario.rol.nombre.lower() != 'candidato':
-        return JsonResponse({'status': 'no_es_candidato'}, status=403)
-
-    # Intenta obtener el candidato, o créalo si no existe
-    candidato, creado = Candidato.objects.get_or_create(
-        usuario=usuario,
-        defaults={
-            # Puedes asignar una fecha de fin provisional (por ejemplo, 7 días después)
-            'fin_postulacion': now() + timedelta(days=7),
-        }
-    )
-
-    faltantes = []
-
-    # Verifica si falta la foto
-    if not candidato.foto:
-        faltantes.append("foto")
-
-    # Verifica si tiene al menos una propuesta completa
-    propuestas = Propuesta.objects.filter(candidato=candidato)
-    if not propuestas.exists():
-        faltantes.append("propuesta")
-    else:
-        for propuesta in propuestas:
-            if not propuesta.titulo or not propuesta.descripcion:
-                faltantes.append("propuesta_incompleta")
-                break
-
-    if faltantes:
-        return JsonResponse({
-            'status': 'incompleto',
-            'mensaje': 'Tu información está incompleta.',
-            'candidatos': [{
-                'id': candidato.idCandidato,
-                'nombre': f"{usuario.nombres_usuario} {usuario.apellidos_usuario}",
-                'faltantes': list(set(faltantes)),
-            }]
-        })
-
-    return JsonResponse({
-        'status': 'completo',
-        'mensaje': 'Tu información está completa.'
-    })
-=======
 @role_required(['candidato'])
 def mis_propuestas(request):
     """Vista para listar todas las propuestas del candidato"""
@@ -367,4 +270,3 @@ def eliminar_propuesta(request, id_propuesta):
         messages.error(request, 'Propuesta no encontrada.')
     
     return redirect('appCandidato:mis_propuestas')
->>>>>>> origin/CRUD_propuestas
