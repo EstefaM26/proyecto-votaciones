@@ -8,7 +8,8 @@ from django.http import JsonResponse
 from .decorators import role_required
 from django.utils.timezone import now
 from datetime import datetime, timedelta
-
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib import messages
 
 
 from django.http import HttpResponse
@@ -25,10 +26,21 @@ def prueba_autenticacion(request):
 @role_required(['candidato'])
 def candidato(request):
     if not request.session.get('is_authenticated'):
-        return redirect(login)
+        return redirect('login')
     
-    print("Usuario:", request.session['user_id'])
-    print("Autenticado:", request.user.is_authenticated)
+    user_id = request.session.get('user_id')
+    if not user_id:
+        messages.error(request, "Debes iniciar sesión.")
+        return redirect('login')
+
+    try:
+        usuario = Usuario.objects.get(idUsuario=user_id)
+    except Usuario.DoesNotExist:
+        # ⚠️ El usuario guardado en sesión ya no existe
+        messages.error(request, "Tu cuenta ya no existe o fue eliminada. Por favor inicia sesión nuevamente.")
+        # Limpia la sesión para evitar bucles
+        request.session.flush()
+        return redirect('login')
 
     
     user_id = request.session.get('user_id')
