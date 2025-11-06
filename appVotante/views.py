@@ -5,27 +5,54 @@ from votos.models import Usuario, Candidato
 from appVotante.models import Voto
 from .decorators import role_required
 
+
 # Vista principal del votante: lista de candidatos con búsqueda y paginación
 
 @role_required(['votante'])
 def votante_view(request):
     query = request.GET.get('q', '')
-    candidatos = Candidato.objects.select_related('usuario', 'vacante') \
-                                   .prefetch_related('cualidades', 'propuesta_set') \
-                                   .all()
+    
+    # Trae solo os candidatos que tiene foto y propuesta
+    candidatos = (
+        Candidato.objects.select_related('usuario', 'vacante') 
+                                   .prefetch_related('cualidades') 
+                                   .filter(propuesta__isnull=False) # tiene almenos una propuesta
+                                   .filter(foto__isnull=False) # tiene una foto cargada
+                                   .exclude(foto__exact='') # la foto no esta vacia
+                                   .distinct()
+    )    
+
+    print("Candidatos mostrados:", list(candidatos.values_list('idCandidato', flat=True)))                               
+
 
     if query:
         candidatos = candidatos.filter(usuario__nombres_usuario__icontains=query)
 
+    # paginacion 
     paginator = Paginator(candidatos, 6)  # 6 candidatos por página
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
+
+    # si no hay candidatos, mostrar mensaje de advertencia
+
+    if not page_obj:
+        messages.warning(request, "⚠️ No hay candidatos disponibles por el momento." )
 
     return render(request, 'appVotante/panel_votante.html', {
         'page_obj': page_obj,
         'query': query
     })
 
+
+def panel_votante(request):
+    candidatos = (
+        Candidato.objects
+        .filter(propuesta__isnull=False)
+        .filter(foto__isnull=False)
+        .exclude(foto__exact='')
+        .distinct()
+    )
+    return render(request, "panel_votante.html", {"candidatos": candidatos})
 
 # Vista para registrar un voto
 def votar(request, idCandidato):
@@ -49,7 +76,7 @@ def votar(request, idCandidato):
 # Vista para mostrar lista completa de candidatos (opcional)
 def lista_candidatos(request):
     candidatos = Candidato.objects.select_related('usuario', 'vacante') \
-                                   .prefetch_related('cualidades', 'propuesta_set') \
+                                   .prefetch_related('cualidades', 'propuesta') \
                                    .all()
     return render(request, 'votante/lista_candidatos.html', {
         'candidatos': candidatos

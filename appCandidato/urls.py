@@ -15,5 +15,14 @@ urlpatterns = [
     path('validar_mi_informacion/', views.validar_mi_informacion, name='validar_mi_informacion'),
     path('prueba_autenticacion/', views.prueba_autenticacion),
 
+    path('candidato/registro_informacion/actualizar_perfil/', views.actualizar_perfil, name='actualizar_perfil'),
+    
+    
+
+    
+
+    
+    
+    
     
 ]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

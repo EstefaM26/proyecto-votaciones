@@ -15,6 +15,8 @@ from django.contrib import messages
 
 from django.http import HttpResponse
 
+from django.http import HttpResponse
+
 def prueba_autenticacion(request):
     if request.user.is_authenticated:
         return HttpResponse(f"Estás autenticado como {request.user.username}")
@@ -42,6 +44,10 @@ def candidato(request):
         # Limpia la sesión para evitar bucles
         request.session.flush()
         return redirect('login')
+
+    
+    print("Usuario:", request.session['user_id'])
+    print("Autenticado:", request.user.is_authenticated)
 
     
     user_id = request.session.get('user_id')
@@ -270,3 +276,91 @@ def eliminar_propuesta(request, id_propuesta):
         messages.error(request, 'Propuesta no encontrada.')
     
     return redirect('appCandidato:mis_propuestas')
+
+
+def validar_mi_informacion(request):
+    user_id = request.session.get('user_id')
+    if not user_id:
+        return JsonResponse({'status': 'no_autenticado'}, status=403)
+
+    try:
+        usuario = Usuario.objects.get(idUsuario=user_id)
+    except Usuario.DoesNotExist:
+        return JsonResponse({'status': 'no_encontrado'}, status=404)
+
+    # Verifica si el usuario tiene rol de candidato (ajusta el ID según tu DB)
+    if usuario.rol.nombre.lower() != 'candidato':
+        return JsonResponse({'status': 'no_es_candidato'}, status=403)
+
+    # Intenta obtener el candidato, o créalo si no existe
+    candidato, creado = Candidato.objects.get_or_create(
+        usuario=usuario,
+        defaults={
+            # Puedes asignar una fecha de fin provisional (por ejemplo, 7 días después)
+            'fin_postulacion': now() + timedelta(days=7),
+        }
+    )
+
+    faltantes = []
+
+    # Verifica si falta la foto
+    if not candidato.foto:
+        faltantes.append("foto")
+
+    # Verifica si tiene al menos una propuesta completa
+    propuestas = Propuesta.objects.filter(candidato=candidato)
+    if not propuestas.exists():
+        faltantes.append("propuesta")
+    else:
+        for propuesta in propuestas:
+            if not propuesta.titulo or not propuesta.descripcion:
+                faltantes.append("propuesta_incompleta")
+                break
+
+    if faltantes:
+        return JsonResponse({
+            'status': 'incompleto',
+            'mensaje': 'Tu información está incompleta.',
+            'candidatos': [{
+                'id': candidato.idCandidato,
+                'nombre': f"{usuario.nombres_usuario} {usuario.apellidos_usuario}",
+                'faltantes': list(set(faltantes)),
+            }]
+        })
+
+    return JsonResponse({
+        'status': 'completo',
+        'mensaje': 'Tu información está completa.'
+    })
+
+
+
+def actualizar_perfil(request):
+    user_id = request.session.get('user_id')
+    if not user_id:
+        return redirect('login')
+
+    usuario = Usuario.objects.get(idUsuario=user_id)
+    candidato, created = Candidato.objects.get_or_create(usuario=usuario)
+
+    if request.method == 'POST':
+        foto = request.FILES.get('foto')
+        vacante = request.POST.get('vacante')
+        cualidades = request.POST.get('cualidades')
+
+        if foto:
+            candidato.foto = foto
+        if vacante:
+            candidato.vacante = vacante
+        if cualidades:
+            candidato.cualidades = cualidades
+
+        candidato.save()
+        return redirect('appCandidato:candidato')  # Redirige al panel
+
+    context = {
+        'usuario': usuario,
+        'candidato': candidato,
+    }
+    return render(request, 'appCandidato/actualizar_perfil.html', context)
+

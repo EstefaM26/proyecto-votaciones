@@ -20,6 +20,11 @@ from votos.utils import generar_password
 
 
 # Ahora esta contraseña cumple siempre con las reglas
+import logging
+from django.utils import timezone
+
+logger = logging.getLogger(__name__)
+
 
 
 # Create your views here.
@@ -89,6 +94,7 @@ def gestor(request):
                         'numero_documento': usuario.numero_documento,
                         'contrasena': random_password,
                     })
+                    print(f'Contraseña plana: {random_password}')
 
                     email = EmailMultiAlternatives(
                         subject='Bienvenido al Sistema de Votaciones',

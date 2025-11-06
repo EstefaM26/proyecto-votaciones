@@ -4,6 +4,10 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 
+
+
+
+
 #roles gestor, candidato, votante
 class Roles(models.Model):
     idRol = models.AutoField(primary_key=True)
@@ -100,7 +104,7 @@ class Candidato(models.Model):
     usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE)
     fecha_postulacion = models.DateTimeField(auto_now_add=True)
     fin_postulacion = models.DateTimeField()
-    foto = models.FileField(upload_to='foto_candidato', null=True, blank=True)
+    foto = models.FileField(upload_to='fotos_candidatos/', null=True, blank=True)
     vacante = models.ForeignKey(Postulacion, on_delete=models.CASCADE, null=True, blank=True)
     cualidades = models.ManyToManyField(Cualidad, related_name='candidatos', blank=True)
 

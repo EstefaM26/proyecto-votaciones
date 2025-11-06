@@ -1,15 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    {% load static %}
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% load static %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>SENA - SISTEMA ELECTORAL | Candidatos</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-        integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+  <title>SENA - SISTEMA ELECTORAL | Candidatos</title>
 
+<<<<<<< HEAD
     <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
@@ -138,46 +136,179 @@
             </div>
             {% endfor %}
         </div>
+=======
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+  <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-        <!-- Paginación -->
-        <div class="mt-10 flex justify-center">
-    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+  <style>
+    body {
+      background: linear-gradient(to bottom right, #aae6aa, #edf1ee, #aee1ae);
+      min-height: 100vh;
+      color: white;
+    }
 
-        {% if page_obj.has_previous %}
-            <a href="?q={{ query }}&page={{ page_obj.previous_page_number }}"
-                class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
-                <span class="sr-only">Anterior</span> <i class="fas fa-chevron-left"></i>
-            </a>
+    .tarjeta {
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(16, 94, 41, 0.9), rgba(22, 163, 74, 0.7));
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      border-radius: 1rem;
+    }
 
-            <a href="?q={{ query }}&page=1"
-                class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-green-500 text-sm font-medium text-white">
-                1
-            </a>
-        {% endif %}
+    .tarjeta:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.3);
+    }
 
-        {% if page_obj.has_next %}
-        
-            <a href="?q={{ query }}&page={{ page_obj.paginator.num_pages }}"
-                class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                {{ page_obj.paginator.num_pages }}
-            </a>
+    .numero-tarjeton {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background-color: #22c55e;
+      color: white;
+      font-weight: bold;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
 
-            <a href="?q={{ query }}&page={{ page_obj.next_page_number }}"
-                class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
-                <span class="sr-only">Siguiente</span>
-                <i class="fas fa-chevron-right"></i>
-            </a>
-        {% endif %}
+    .btn-actualizar {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.75rem 1.5rem;
+      background-color: #16a34a;
+      color: white;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      transition: background-color 0.3s ease;
+      margin-right: 1rem;
+    }
 
-    </nav>
+    .btn-actualizar:hover {
+      background-color: #15803d;
+    }
+
+    .btn-actualizar svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-right: 0.5rem;
+    }
+  </style>
+</head>
+
+<body>
+  {% include 'components/users/nav.html' %}
+>>>>>>> origin/pruebas-stefania2
+
+  <main class="max-w-6xl mx-auto py-10 px-6">
+
+    <!-- Encabezado -->
+<div class="pb-5 border-b border-green-400 mb-10">
+  <!-- Título y botón alineados a la izquierda -->
+  <div class="flex flex-col items-start mb-8 space-y-4">
+    <h1 class="text-4xl font-bold">Configura tu perfil</h1>
+
+    <a href="{% url 'appCandidato:registro_informacion' %}">
+      <button type="button" class="btn-actualizar">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        Actualizar Información
+      </button>
+    </a>
+  </div>
+
+  <!-- Buscador -->
+  <div class="flex flex-col sm:flex-row justify-between items-center">
+    <h1 class="text-3xl font-bold mb-4 sm:mb-0">Candidatos</h1>
+    <form action="" method="get" class="relative w-full sm:w-1/3">
+      <input type="text" name="q" placeholder="Buscar candidato..." value="{{ query }}"
+        class="focus:ring-green-500 focus:border-green-500 block w-full pl-10 pr-12 py-2 sm:text-sm text-gray-900 border-gray-300 rounded-md">
+      <button type="submit" class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <i class="fas fa-search text-green-600"></i>
+      </button>
+    </form>
+  </div>
 </div>
 
+    <!-- Tarjetas -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+      {% for candidato in page_obj %}
+      <div class="tarjeta relative overflow-hidden flex flex-col md:flex-row items-center justify-center"
+           onclick="window.location.href='{% url  candidato.idCandidato %}'">
 
-<span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-    </main>
+        <!-- Número del tarjetón -->
+        <div class="numero-tarjeton">#{{ forloop.counter|stringformat:"03d" }}</div>
 
-    <!-- Footer -->
-    {% include 'components/footer.html' %}
+        <!-- Foto -->
+        <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center">
+          {% if candidato.foto %}
+          <img src="{{ candidato.foto_url }}" alt="Foto de {{ candidato.usuario.nombres_usuario }}"
+               class="object-cover w-full h-full">
+          {% else %}
+          <img src="{% static 'img/default-user.png' %}" alt="Sin foto" class="object-cover w-full h-full">
+          {% endif %}
+        </div>
+
+        <!-- Información -->
+        <div class="md:w-1/2 p-8 flex flex-col items-center justify-center text-center space-y-3">
+          <h2 class="text-2xl font-bold">{{ candidato.usuario.nombres_usuario }} {{ candidato.usuario.apellidos_usuario }}</h2>
+          <p class="text-gray-200"><span class="font-semibold">Ficha:</span> {{ candidato.usuario.Ficha.numeroFicha }}</p>
+          <p class="text-gray-200"><span class="font-semibold">Aspirante a:</span> {{ candidato.vacante.nombre_vacante }}</p>
+
+          <!-- Propuestas -->
+          <div class="mt-4 text-sm">
+            <h5 class="font-semibold mb-2 text-gray-100">Propuestas principales:</h5>
+            <ul class="space-y-1">
+              {% for propuesta in candidato.propuestas.all|slice:":3" %}
+              <li><i class="fas fa-check-circle text-green-400 mr-2"></i>{{ propuesta.titulo }}</li>
+              {% empty %}
+              <li><i class="fa-solid fa-circle-exclamation text-red-400 mr-2"></i>Sin propuestas aún</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <!-- Logo SENA -->
+          <div class="mt-8">
+            <img src="{% static 'img/Logo blanco.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-center text-gray-200 col-span-2">No hay candidatos registrados.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Paginación -->
+    <div class="mt-10 flex justify-center">
+      <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+        {% if page_obj.has_previous %}
+        <a href="?q={{ query }}&page={{ page_obj.previous_page_number }}"
+          class="px-3 py-2 border border-green-600 bg-green-800 text-white hover:bg-green-600 rounded-l-md">
+          <i class="fas fa-chevron-left"></i>
+        </a>
+        {% endif %}
+
+        <span class="px-4 py-2 border border-green-600 bg-green-500 text-white font-semibold">
+          Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+        <a href="?q={{ query }}&page={{ page_obj.next_page_number }}"
+          class="px-3 py-2 border border-green-600 bg-green-800 text-white hover:bg-green-600 rounded-r-md">
+          <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+      </nav>
+    </div>
+  </main>
+
+  {% include 'components/footer.html' %}
 </body>
-
 </html>
