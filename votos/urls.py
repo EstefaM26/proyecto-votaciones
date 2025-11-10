@@ -19,7 +19,7 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.index, name='inicio'),
-    path('login/', views.login, name='login'),
+    path('login/', views.login_votante, name='login_votante'),
     path('logout/', views.logout_view, name='logout'),
     path('detalles_candidato/<int:idCandidato>/', views.detalles_candidato, name='detalles_candidato'),
     path('no-autorizado/', views.no_autorizado, name='no_autorizado'),

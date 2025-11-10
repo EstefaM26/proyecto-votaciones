@@ -7,136 +7,6 @@
 
   <title>SENA - SISTEMA ELECTORAL | Candidatos</title>
 
-<<<<<<< HEAD
-    <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-</head>
-
-
-<script>
-  // Recarga la página si se vuelve a ella con el botón "atrás" del navegador
-  window.addEventListener("pageshow", function (event) {
-    if (event.persisted || performance.getEntriesByType("navigation")[0].type === "back_forward") {
-      // Esto cubre más navegadores, incluyendo Chrome
-      window.location.reload();
-    }
-  });
-
-  document.addEventListener('DOMContentLoaded', function () {
-    fetch('/candidato/validar_mi_informacion/', {
-      credentials: 'include'
-    })
-      .then(response => response.json())
-      .then(data => {
-        if (data.status === 'incompleto') {
-          let mensaje = "Tu información está incompleta:\n\n";
-          data.candidatos.forEach(candidato => {
-            mensaje += `• ${candidato.nombre}: faltan ${candidato.faltantes.join(", ")}\n`;
-          });
-
-          Swal.fire({
-            title: '¡Información incompleta!',
-            text: mensaje,
-            icon: 'warning',
-            confirmButtonText: 'Ir a completar datos',
-            allowOutsideClick: false,
-            allowEscapeKey: false
-          }).then((result) => {
-            if (result.isConfirmed) {
-              window.location.href = "/candidato/registro_informacion/";
-            }
-          });
-        }
-      })
-      .catch(error => {
-        console.error('Error en la validación:', error);
-      });
-  });
-</script>
-
-
-
-
-<body class="bg-gray-100 min-h-screen">
-{% include 'components/users/nav.html' with foto_perfil=candidato_actual.foto_url %}
-    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <div class="pb-5 border-b border-gray-200 mb-6">
-            <h1 class="text-3xl mb-8 font-bold leading-tight text-gray-900">Configura tu perfil</h1>
-            <a href="{% url 'appCandidato:registro_informacion' %}"><button type="button" class="px-8 mb-8 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors font-medium flex items-center">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                    Actualizar Información
-                </button></a>
-            <div class="flex items-center justify-between">
-                <h1 class="text-3xl font-bold leading-tight text-gray-900">Candidatos</h1>
-                <div class="flex">
-                    <div class="relative rounded-md shadow-sm mr-4">
-                        <form action="" method="get">
-                        <input type="text" name="q" placeholder="Buscar candidato..." value="{{ query }}"
-                            class="focus:ring-green-500 focus:border-green-500 block w-full pl-10 pr-12 py-2 sm:text-sm border-gray-300 rounded-md">
-                        <button type="submit" class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i class="fas fa-search text-gray-400"></i>
-                        </button>
-                        </form>
-                    </div>
-                    <div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- Lista de candidatos -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {% for candidato in page_obj %}
-            <div class="bg-white overflow-hidden shadow rounded-lg transition-all duration-300 card-hover">
-                <div class="relative pb-48">
-                    {% if candidato.foto %}
-                    <img class="absolute h-full w-full object-cover" src="{{candidato.foto_url}}"
-                        alt="{{candiato.nombres_usuario}}">
-                    {% else %}
-                    <img src="{% static 'img/default-user.png' %}" alt="Sin foto"
-                        class="absolute h-full w-full object-cover">
-                    {% endif %}
-                </div>
-                <div class="p-6">
-                    <div class="flex items-baseline">
-                        <span
-                            class="bg-green-100 text-green-800 text-xs px-2 inline-block rounded-full uppercase font-semibold tracking-wide">
-                            {{candidato.usuario.Ficha.Programa.nombre}}
-                        </span>
-                    </div>
-                    <h4 class="mt-3 text-xl font-semibold leading-tight text-gray-900">
-                        {{candidato.usuario.nombres_usuario}} {{candidato.usuario.apellidos_usuario}}</h4>
-                    <div class="mt-2">
-                        <p class="text-gray-600">Ficha: {{candidato.usuario.Ficha.numeroFicha}}</p>
-                        <p class="text-gray-600">Aspirante a: {{candidato.vacante.nombre_vacante}}</p>
-                    </div>
-                    <div class="mt-4">
-                        <h5 class="text-sm font-semibold text-gray-700">Propuestas principales:</h5>
-                        <ul class="mt-2 text-sm text-gray-600">
-                            {% for propuesta in candidato.propuesta_set.all|slice:":3" %}
-                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
-                            <span>{{ propuesta.titulo }}</span>
-                            </li>
-                            {% empty %}
-                            <i class="fa-solid fa-circle-exclamation text-red-500 mt-1 mr-2"></i>
-                            <span>Este candidato no tiene propuestas aún.</span>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                    <div class="mt-6">
-                        <a href="{% url 'detalles_candidato' candidato.idCandidato %}"
-                            class="block text-center w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white sena-green sena-button">
-                            Ver perfil completo
-                        </a>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-=======
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
     crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
@@ -203,7 +73,6 @@
 
 <body>
   {% include 'components/users/nav.html' %}
->>>>>>> origin/pruebas-stefania2
 
   <main class="max-w-6xl mx-auto py-10 px-6">
 
@@ -241,7 +110,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
       {% for candidato in page_obj %}
       <div class="tarjeta relative overflow-hidden flex flex-col md:flex-row items-center justify-center"
-           onclick="window.location.href='{% url  candidato.idCandidato %}'">
+           onclick="window.location.href=''">
 
         <!-- Número del tarjetón -->
         <div class="numero-tarjeton">#{{ forloop.counter|stringformat:"03d" }}</div>

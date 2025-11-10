@@ -1,8 +1,8 @@
-from django.shortcuts import render, redirect   
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from .forms import LoginForm
+from .forms import LoginForm , LoginVotanteForm
 from .utils import validar_contrasena
-from .models import Usuario, Password, FechaVotacion, Candidato, Propuesta
+from .models import Usuario, Password, FechaVotacion, Candidato, Propuesta, Voto
 import hashlib, random
 from datetime import datetime
 from django.utils import timezone
@@ -10,7 +10,7 @@ from votos.models import Usuario, Candidato, Propuesta
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.views.decorators.cache import never_cache
-
+from django.http import JsonResponse
 
 def index(request):
     print('servi carechimba')
@@ -123,8 +123,31 @@ def login(request):
 
 
 
+def login_votante(request):
+    if request.method == 'POST':
+        form = LoginVotanteForm(request.POST)
+        if form.is_valid():
+            tipo_doc = form.cleaned_data['tipo_documento']
+            numero_doc = form.cleaned_data['numero_documento']
 
+            # Verificar si el usuario existe
+            try:
+                usuario = Usuario.objects.get(idTipoDocumento__sigla=tipo_doc, numero_documento=numero_doc)
+            except Usuario.DoesNotExist:
+                return JsonResponse({'status': 'no_encontrado'})
 
+            # Verificar si ya votó
+            if Voto.objects.filter(votante=usuario).exists():
+                return JsonResponse({'status': 'ya_voto'})
+
+            # Si no ha votado, guardamos el usuario en sesión para enviar correo
+            request.session['votante_id'] = usuario.idUsuario
+            return JsonResponse({'status': 'ingresar_correo', 'nombre': usuario.nombres_usuario})
+
+    else:
+        form = LoginVotanteForm()
+
+    return render(request, 'loginV.html', {'form': form})
 
 emojis = ['📚', '🎨', '🌱', '🏃‍♀️', '💡', '🧠', '🎤', '🛠️', '🧪', '📢']
 def detalles_candidato(request, idCandidato):

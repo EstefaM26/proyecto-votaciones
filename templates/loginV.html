@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENA - Sistema Electoral | Login</title>
+    <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
+</head>
+
+
+
+<body class="bg-gray-100 h-screen">
+    <nav class="bg-white shadow-sm fixed w-full z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center">
+                        <img class="h-8 w-auto" src="{% static 'img/cgti.png' %}" alt="SENA Logo">
+                        <span class="ml-2 text-xl font-bold text-gray-800">SENA ELECTORAL</span>
+                    </div>
+                </div>
+                <div class="hidden md:ml-6 md:flex md:items-center md:space-x-8">
+                    <a href="{% url 'inicio' %}"
+                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Inicio</a>
+                </div>
+                <div class="flex items-center">
+                    <a href="{% url 'login_votante' %}"
+                        class="hidden md:block sena-button text-white hover:bg-green-800 px-4 py-2 rounded-md text-sm font-medium">Ingresar</a>
+                    <button
+                        class="md:hidden bg-white p-2 rounded-md text-gray-500 hover:text-gray-600 focus:outline-none"
+                        id="mobile-menu-button">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hidden md:hidden bg-white shadow-md absolute w-full" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#inicio"
+                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">Inicio</a>
+                <a href="#acerca"
+                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">Acerca
+                    de</a>
+                <a href="#como-funciona"
+                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">Cómo
+                    funciona</a>
+                <a href="#candidatos"
+                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">Candidatos</a>
+                <a href="#faq"
+                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">FAQ</a>
+                <a href="{% url 'login_votante' %}"
+                    class="block px-3 py-2 rounded-md text-base font-medium sena-button text-white mt-3">Ingresar</a>
+            </div>
+        </div>
+    </nav>
+    <div class="login-container flex h-screen mb-2">
+        <div class="hidden lg:flex lg:w-1/2 bg-cover bg-center relative" style="background-image: url('');">
+            <div class="absolute inset-0 bg-black bg-opacity-50 flex flex-col justify-center items-center px-10">
+                <img src="{% static 'img/cgti.png' %}" alt="Logo SENA" class="mb-8">
+                <h1 class="text-white text-4xl font-bold mb-4">Sistema Electoral SENA</h1>
+                <p class="text-white text-xl text-center">Elige a tus representantes y construye el futuro del SENA</p>
+            </div>
+        </div>
+        <div class="w-full lg:w-1/2 flex justify-center items-center">
+            <div class="bg-white p-10 rounded-lg shadow-xl w-full max-w-md">
+                <div class="flex justify-center mb-6 lg:hidden">
+                    <img src="{% static 'img/cgti.png' %}" alt="Logo SENA" class="h-16">
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Iniciar Sesión</h2>
+                
+        
+
+                <form method="POST" id="votante-form">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    <div class="mb-3">
+                        {{ form.tipo_documento.label_tag }}
+                        {{ form.tipo_documento }}
+                        {% for error in form.tipo_documento.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.numero_documento.label_tag }}
+                        {{ form.numero_documento }}
+                        {% for error in form.numero_documento.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                                <div>
+                                    <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white sena-green sena-button focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                                        Ingresar
+                                    </button>
+                                </div>
+                </form>
+
+                
+                
+                <div class="text-center mt-6">
+                    <p class="text-sm text-gray-600">
+                        ¿Necesitas ayuda? <a href="#" class="font-medium text-green-600 hover:text-green-500">Contacta a soporte</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer class="bg-gray-800 text-white py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="footer-section">
+                        <h2 class="text-xl font-semibold mb-4">Sobre Nosotros</h2>
+                        <p class="text-gray-300 leading-relaxed">
+                            Somos una plataforma dedicada a la gestión de inventarios tecnológicos,
+                            optimizando procesos y mejorando la eficiencia.
+                        </p>
+                    </div>
+
+                    <div class="footer-section">
+                        <h2 class="text-xl font-semibold mb-4">Enlaces Rápidos</h2>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-200">Inicio</a></li>
+                            <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-200">Servicios</a></li>
+                            <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-200">Contacto</a></li>
+                            <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-200">Política de privacidad</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-section">
+                        <h2 class="text-xl font-semibold mb-4">Nuestros Aliados</h2>
+                        <div class="flex flex-wrap gap-4">
+                            <img src="{% static 'img/cgti.png' %}" alt="Aliado 1" class="h-10 w-auto object-contain  rounded px-2 py-1">
+                            <img src="{% static 'img/aliado1.png' %}" alt="Aliado 2" class="h-10 w-auto object-contain  rounded px-2 py-1">
+                            <img src="{% static 'img/aliado2.png' %}" alt="Aliado 3" class="h-10 w-auto object-contain  rounded px-2 py-1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center">
+                <p class="text-gray-400 text-sm">
+                    © 2025 Todos los derechos reservados.
+                </p>
+            </div>
+        </footer>
+    {% if messages %}
+{% for message in messages %}
+
+{% endfor %}
+{% endif %}
+
+<script>
+        const form = document.getElementById('votante-form');
+
+        form.addEventListener('submit', function(e){
+            e.preventDefault();
+
+            const formData = new FormData(form);
+
+            fetch("{% url 'login_votante' %}", {
+                method: "POST",
+                headers: {
+                    'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'ya_voto') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Ya has votado',
+                        text: 'No puedes votar más de una vez.'
+                    });
+                } else if(data.status === 'ingresar_correo') {
+                    Swal.fire({
+                        title: 'Enviar correo',
+                        text: `Hola ${data.nombre}, ingresa tu correo para continuar`,
+                        input: 'email',
+                        inputPlaceholder: 'Correo electrónico',
+                        showCancelButton: true,
+                        confirmButtonText: 'Enviar'
+                    }).then((result) => {
+                        if(result.isConfirmed) {
+                            // Aquí puedes hacer fetch para enviar el correo
+                            Swal.fire('Correo enviado', `Correo: ${result.value}`, 'success')
+                        }
+                    });
+                } else if(data.status === 'no_encontrado') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Usuario no encontrado',
+                        text: 'Verifica tus datos e intenta nuevamente'
+                    });
+                }
+            })
+            .catch(error => console.log(error));
+        });
+</script>
+</body>
+</html>
