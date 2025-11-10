@@ -54,13 +54,13 @@
                 <div class="flex items-center">
                     {% if usuario_logueado %}
                         <!-- Primero el saludo -->
-                        <a href="{% url 'login' %}"><span class="hidden md:block ml-4 font-semibold text-black">Hola, {{ nombre_usuario }}</span></a>
+                        <a href="{% url 'appVotante:login_votante' %}"><span class="hidden md:block ml-4 font-semibold text-black">Hola, {{ nombre_usuario }}</span></a>
 
                         <!-- Luego el botón de cerrar sesión -->
                         <a href="{% url 'logout' %}" class="hidden md:block sena-button bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium ml-4">Cerrar sesión</a>
                     {% else %}
                         <!-- Si no está logueado, mostrar botón de ingreso -->
-                        <a href="{% url 'login' %}" class="hidden md:block sena-button text-white hover:bg-green-800 px-4 py-2 rounded-md text-sm font-medium">Ingresar</a>
+                        <a href="{% url 'appVotante:login_votante' %}" class="hidden md:block sena-button text-white hover:bg-green-800 px-4 py-2 rounded-md text-sm font-medium">Ingresar</a>
                     {% endif %}
 
                     <!-- Botón del menú móvil (siempre visible) -->
@@ -85,7 +85,7 @@
                     funciona</a>
                 <a href="#faq"
                     class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">FAQ</a>
-                <a href="{% url 'login' %}"
+                <a href="{% url 'appVotante:login_votante' %}"
                     class="block px-3 py-2 rounded-md text-base font-medium sena-button text-white mt-3">Ingresar</a>
             </div>
         </div>
@@ -106,7 +106,7 @@
                     </p>
                     <div
                         class="mt-8 flex flex-col sm:flex-row sm:space-x-4 animate__animated animate__fadeInUp animate__delay-2s">
-                        <a href="{% url 'login' %}"
+                        <a href="{% url 'appVotante:login_votante' %}"
                             class="sena-button text-white px-6 py-3 rounded-md text-base font-medium shadow-lg hover:shadow-xl mb-4 sm:mb-0 text-center">
                             Comenzar a votar
                         </a>

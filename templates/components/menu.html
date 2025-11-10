@@ -50,7 +50,7 @@
                     </div>
                 </div>
                 {% if request.session.is_authenticated %}
-                <a href="{% url 'logout' %}" class="mt-5 flex items-center text-sm text-red-600 hover:text-red-800">
+                <a href="{% url 'appGestor:logout' %}" class="mt-5 flex items-center text-sm text-red-600 hover:text-red-800">
                     <i class="fas fa-sign-out-alt mr-2"></i>
                     <span>Cerrar sesión</span>
                 </a>

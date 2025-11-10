@@ -12,13 +12,11 @@ from .decorators import role_required
 import string ,hashlib, random, openpyxl, json, pandas as pd
 from datetime import date, timedelta,datetime
 #importaciones propias
-from .forms import FechaVotacionForm, UsuarioForm, NuevoCandidatoForm
+from .forms import FechaVotacionForm, UsuarioForm, LoginForm
 from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Estado, Ficha, Roles, Candidato, Propuesta
-from votos.utils import generar_password
-from votos.views import login
-from votos.utils import generar_password
 
-
+from django.views.decorators.cache import never_cache
+from votos.utils import validar_contrasena,generar_password
 # Ahora esta contraseña cumple siempre con las reglas
 import logging
 from django.utils import timezone
@@ -30,6 +28,82 @@ logger = logging.getLogger(__name__)
 # Create your views here.
 
 from django.views.decorators.csrf import csrf_exempt
+
+@never_cache
+def login(request):
+    if request.session.get('user_id'):
+        rol = request.session.get('rol') # Asegúrate de que el rol se guarda correctamente en el login exitoso
+
+        if rol == 'gestor':
+            return redirect('appGestor:gestor')
+        else:
+            # Si el rol no se encuentra o es desconocido, puedes redirigir a la página principal o a cerrar sesión.
+            messages.warning(request, 'Su sesión está activa, pero el rol es desconocido.')
+            return redirect('inicio')
+    
+    
+    if request.method == 'POST':
+        form = LoginForm(request.POST)
+        if form.is_valid():
+            documento = form.cleaned_data['documento']
+            contrasena = form.cleaned_data['contrasena']
+
+            if not documento or not contrasena:
+                messages.error(request, 'Los campos no pueden estar vacíos')
+                return render(request, "appGestor/login.html", {'form': form})
+
+            if not validar_contrasena(contrasena):
+                messages.error(request, 'La contraseña no cumple con los requisitos')
+                return render(request, "appGestor/login.html", {'form': form})
+
+            try:
+                usuario = Usuario.objects.get(numero_documento=documento)
+                password = Password.objects.filter(Usuario_id=usuario).latest('fecha_creacion')
+                md5 = hashlib.md5(contrasena.encode()).hexdigest()
+
+                if password.password != md5:
+                    messages.error(request, 'Contraseña incorrecta')
+                    return render(request, "appGestor/login.html", {'form': form})
+
+                if usuario.Estado.estado and usuario.Estado.estado.lower() == 'inactivo':
+                    messages.error(request, 'Usuario inactivo')
+                    return render(request, "appGestor/login.html", {'form': form})
+
+                # Guardamos datos en sesión
+                request.session['user_id'] = usuario.idUsuario
+                request.session['NombreUsuario'] = usuario.nombres_usuario
+                request.session['is_authenticated'] = True
+
+                # AQUÍ definimos el rol correctamente
+                rol = usuario.rol.nombre.lower() if usuario.rol.nombre else None
+                request.session['rol'] = rol  # Guardamos en sesión
+
+                # Redirección según rol
+                if rol == 'gestor':
+                    return redirect('appGestor:gestor')
+                elif rol == 'candidato':
+                    return redirect('appCandidato:candidato')
+                elif rol == 'votante':
+                    return redirect('appVotante:panel_votante')
+                
+                else:
+                    messages.error(request, 'Permisos insuficientes')
+                    return render(request, "appGestor/login.html", {'form': form})
+
+            except Usuario.DoesNotExist:
+                messages.error(request, 'Usuario no encontrado')
+                return render(request, "appGestor/login.html", {'form': form})
+            except Password.DoesNotExist:
+                messages.error(request, 'Contraseña no encontrada')
+                return render(request, "appGestor/login.html", {'form': form})
+    else:
+        form = LoginForm()
+
+    return render(request, 'appGestor/login.html', {'form': form})
+
+def logout_view(request):
+    request.session.flush()  
+    return redirect('inicio')  
 
 @role_required(['gestor'])
 @csrf_exempt

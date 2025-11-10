@@ -4,6 +4,8 @@ from . import views
 app_name = 'appGestor'
 
 urlpatterns = [
+     path('login_admin/', views.login, name='login_admin'),
+     path('logout/', views.logout_view, name='logout'),
      path('gestor/', views.gestor, name='gestor'),
      path('importar-votantes/', views.importar_votantes, name='importar_votantes'),
      path('buscar_usuario/', views.buscar_usuario, name='buscar_usuario'),

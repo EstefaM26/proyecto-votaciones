@@ -84,11 +84,11 @@ DEFAULT_FROM_EMAIL = 'inventariosena01@gmail.com'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'votaciones',
+        'NAME': 'Votaciones',
         'USER': 'root',
-        'PASSWORD': 'primera01',
+        'PASSWORD': 'Root123!',
         'HOST': '127.0.0.1',
-        'PORT': '3307',
+        'PORT': '3306',
     }
 }
 

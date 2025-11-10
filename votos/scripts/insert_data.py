@@ -51,8 +51,6 @@ tipo_doc_cc = TipoDocumento.objects.get(sigla='CC')
 # Usuarios de prueba
 usuarios_prueba = [
     {'nombres_usuario': 'Juan', 'apellidos_usuario': 'Perez', 'numero_documento': 12345678, 'email_usuario': 'juan@example.com', 'numero_celular': 3001234567, 'rol': rol_gestor, 'password': 'Juan1234'},
-    {'nombres_usuario': 'Maria', 'apellidos_usuario': 'Lopez', 'numero_documento': 87654321, 'email_usuario': 'maria@example.com', 'numero_celular': 3007654321, 'rol': rol_candidato, 'password': 'Maria1234'},
-    {'nombres_usuario': 'Carlos', 'apellidos_usuario': 'Gomez', 'numero_documento': 11223344, 'email_usuario': 'carlos@example.com', 'numero_celular': 3001122334, 'rol': rol_votante, 'password': 'Carlos1234'},
 ]
 
 for u in usuarios_prueba:
@@ -85,47 +83,5 @@ for u in usuarios_prueba:
 
 print("Inserción completa.")
 
-# Crear candidato de prueba SIN foto ni propuesta
-from votos.models import Candidato, Postulacion
 
-# Obtener usuario con rol candidato (el que creamos nuevo)
-usuario_prueba, _ = Usuario.objects.get_or_create(
-    Estado=estado_activo,
-    Ficha=ficha,
-    nombres_usuario='Laura',
-    apellidos_usuario='Ruiz',
-    idTipoDocumento=tipo_doc_cc,
-    numero_documento=44556677,
-    email_usuario='laura@example.com',
-    numero_celular=3005566778,
-    rol=rol_candidato,
-)
-
-# Asignar contraseña al usuario Laura
-if validar_contrasena('Laura1234'):
-    password_md5 = hashlib.md5('Laura1234'.encode('utf-8')).hexdigest()
-    Password.objects.update_or_create(
-        Usuario=usuario_prueba,
-        defaults={
-            'password': password_md5,
-            'fecha_vencimiento': datetime.now() + timedelta(days=90),
-        }
-    )
-    print("Contraseña asignada a Laura: Laura1234 (plana)")
-else:
-    print("La contraseña de Laura no cumple con los requisitos.")
-
-# Crear candidato asociado (sin foto ni propuesta)
-# Si no tienes vacantes, puedes dejarlo en None o usar una existente
-vacante = Postulacion.objects.first()  # Usa una vacante ya existente si hay
-Candidato.objects.get_or_create(
-    usuario=usuario_prueba,
-    defaults={
-        'fin_postulacion': datetime.now() + timedelta(days=7),
-        'vacante': vacante,
-        'foto': None,
-    }
-)
-
-print("Candidato de prueba (sin foto ni propuesta) creado correctamente.")
 

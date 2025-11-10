@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.utils import timezone
-
+import uuid
 
 
 
@@ -140,3 +140,15 @@ class Voto(models.Model):
         return self.votante.nombres_usuario
 
 
+class TokenVotante(models.Model):
+    usuario = models.ForeignKey('Usuario', on_delete=models.CASCADE)
+    token = models.UUIDField(default=uuid.uuid4, unique=True)
+    creado = models.DateTimeField(auto_now_add=True)
+    expiracion = models.DateTimeField()
+
+    def esta_valido(self):
+        """Verifica si el token aún está dentro de su tiempo de validez."""
+        return timezone.now() <= self.expiracion
+
+    def __str__(self):
+        return f"Token para {self.usuario.nombres_usuario}"

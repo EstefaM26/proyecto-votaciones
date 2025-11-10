@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from votos.views import login
+
 from votos.models import Usuario ,Candidato, Propuesta
 from django.core.paginator import Paginator
 from django.db.models import Q
