@@ -57,7 +57,7 @@
                         <a href="{% url 'appVotante:login_votante' %}"><span class="hidden md:block ml-4 font-semibold text-black">Hola, {{ nombre_usuario }}</span></a>
 
                         <!-- Luego el botón de cerrar sesión -->
-                        <a href="{% url 'logout' %}" class="hidden md:block sena-button bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium ml-4">Cerrar sesión</a>
+                        <a href="{% url 'appGestor:logout' %}" class="hidden md:block sena-button bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium ml-4">Cerrar sesión</a>
                     {% else %}
                         <!-- Si no está logueado, mostrar botón de ingreso -->
                         <a href="{% url 'appVotante:login_votante' %}" class="hidden md:block sena-button text-white hover:bg-green-800 px-4 py-2 rounded-md text-sm font-medium">Ingresar</a>
