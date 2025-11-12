@@ -159,88 +159,98 @@
 {% endif %}
 
 <script>
-        const form = document.getElementById('votante-form');
+const form = document.getElementById('votante-form');
 
-        form.addEventListener('submit', function(e){
-            e.preventDefault();
+form.addEventListener('submit', function (e) {
+    e.preventDefault();
 
-            const formData = new FormData(form);
+    const formData = new FormData(form);
 
-            fetch("{% url 'appVotante:login_votante' %}", {
-                method: "POST",
-                headers: {
-                    'X-CSRFToken': formData.get('csrfmiddlewaretoken')
-                },
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if(data.status === 'ya_voto') {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Ya has votado',
-                        text: 'No puedes votar más de una vez.'
+    fetch("{% url 'appVotante:login_votante' %}", {
+        method: "POST",
+        headers: {
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'ya_voto') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Ya has votado',
+                text: 'No puedes votar más de una vez.'
+            });
+        } 
+        else if (data.status === 'ingresar_correo') {
+            Swal.fire({
+                title: 'Enviar correo',
+                text: `Hola ${data.nombre}, ingresa tu correo para continuar`,
+                input: 'email',
+                inputPlaceholder: 'Correo electrónico',
+                showCancelButton: true,
+                confirmButtonText: 'Enviar',
+                showLoaderOnConfirm: true,
+                preConfirm: (correo) => {
+                    const csrfToken = formData.get('csrfmiddlewaretoken');
+                    return fetch("{% url 'appVotante:enviar_token_correo' %}", {
+                        method: "POST",
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: new URLSearchParams({ correo })
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(response.statusText);
+                        }
+                        return response.json();
+                    })
+                    .catch(() => {
+                        Swal.showValidationMessage('Ocurrió un error al enviar el correo.');
                     });
-                } else if(data.status === 'ingresar_correo') {
-                    Swal.fire({
-                        title: 'Enviar correo',
-                        text: `Hola ${data.nombre}, ingresa tu correo para continuar`,
-                        input: 'email',
-                        inputPlaceholder: 'Correo electrónico',
-                        showCancelButton: true,
-                        confirmButtonText: 'Enviar'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                        const correo = result.value;
-                        const csrfToken = formData.get('csrfmiddlewaretoken');
-
-                        fetch("{% url 'appVotante:enviar_token_correo' %}", {
-                            method: "POST",
-                            headers: {
-                                'X-CSRFToken': csrfToken,
-                                'Content-Type': 'application/x-www-form-urlencoded'
-                            },
-                            body: new URLSearchParams({correo})
-                        })
-                        .then(res => res.json())
-                        .then(data => {
-                            if (data.status === 'correo_enviado') {
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Correo enviado',
-                                    text: 'Revisa tu bandeja de entrada para continuar con la votación.'
-                                });
-                            } else if (data.status === 'sesion_perdida') {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Sesión expirada',
-                                    text: 'Por favor vuelve a ingresar tus datos.'
-                                });
-                            } else {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Error',
-                                    text: 'No se pudo enviar el correo. Inténtalo de nuevo.'
-                                });
-                            }
-                        })
-                        .catch(err => {
-                            console.error(err);
-                            Swal.fire('Error', 'Ocurrió un problema al enviar el correo.', 'error');
+                },
+                allowOutsideClick: () => !Swal.isLoading()
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const data = result.value;
+                    if (data.status === 'correo_enviado') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Correo enviado',
+                            text: 'Revisa tu bandeja de entrada para continuar con la votación.'
+                        });
+                    } else if (data.status === 'sesion_perdida') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Sesión expirada',
+                            text: 'Por favor vuelve a ingresar tus datos.'
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'No se pudo enviar el correo. Inténtalo de nuevo.'
                         });
                     }
-                });
-            } 
-            else if (data.status === 'no_encontrado') {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Usuario no encontrado',
-                    text: 'Verifica tus datos e intenta nuevamente'
-                });
-            }
-        })
-            .catch(error => console.log(error));
-        });
+                }
+            });
+        } 
+        else if (data.status === 'no_encontrado') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Usuario no encontrado',
+                text: 'Verifica tus datos e intenta nuevamente.'
+            });
+        }
+    })
+    .catch(error => {
+        console.error(error);
+        Swal.fire('Error', 'Ocurrió un problema al procesar tu solicitud.', 'error');
+    });
+});
 </script>
+
 </body>
 </html>

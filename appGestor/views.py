@@ -31,15 +31,18 @@ from django.views.decorators.csrf import csrf_exempt
 
 @never_cache
 def login(request):
+    # 🔒 Si ya hay sesión de gestor o votante, redirigir
     if request.session.get('user_id'):
-        rol = request.session.get('rol') # Asegúrate de que el rol se guarda correctamente en el login exitoso
-
+        rol = request.session.get('rol')
         if rol == 'gestor':
             return redirect('appGestor:gestor')
+        elif rol == 'candidato':
+            return redirect('appCandidato:candidato')
         else:
-            # Si el rol no se encuentra o es desconocido, puedes redirigir a la página principal o a cerrar sesión.
-            messages.warning(request, 'Su sesión está activa, pero el rol es desconocido.')
             return redirect('inicio')
+
+    if request.session.get('votante_id'):
+        return redirect('appVotante:panel_votante')
     
     
     if request.method == 'POST':

@@ -17,12 +17,26 @@ def index(request):
     print('servi carechimba')
     user_id = request.session.get('user_id')
     nombre_usuario = request.session.get('NombreUsuario')
-
-    if user_id is None:
-        print('No hay Sesiones')
-    else:
-        print(user_id, nombre_usuario)
+    votante_id = request.session.get('votante_id')
     
+    if user_id is None and votante_id is None:
+        print('No hay Sesiones')
+    elif votante_id is not None:
+        print(f"Sesión de votante activa → ID: {votante_id}")
+    else:
+        print(f"Sesión de usuario {nombre_usuario} con ID {user_id}")
+
+    # Detectar tipo de usuario
+    rol = request.session.get('rol')
+    tipo_usuario = None
+    if votante_id:
+        tipo_usuario = 'votante'
+    elif rol == 'gestor':
+        tipo_usuario = 'gestor'
+    elif rol == 'admin':
+        tipo_usuario = 'admin'
+
+    # Lo demás igual...
     ultima_fecha = FechaVotacion.objects.order_by('-id').first()
     tiempo_restante = None
     fecha_fin_js = None 
@@ -41,11 +55,11 @@ def index(request):
         'ultima_fecha': ultima_fecha,
         'tiempo_restante': tiempo_restante,
         'fecha_fin_js': fecha_fin_js,
-        'usuario_logueado': user_id is not None,
-        'nombre_usuario': nombre_usuario
+        'usuario_logueado': user_id or votante_id,
+        'nombre_usuario': nombre_usuario,
+        'tipo_usuario': tipo_usuario,
     }
     return render(request, 'index.html', context)
-
 
 
 

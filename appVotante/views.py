@@ -16,6 +16,17 @@ from django.utils import timezone
 
 # Vista principal del votante: lista de candidatos con búsqueda y paginación
 def login_votante(request):
+    # 🔒 Si ya hay sesión de votante o gestor, redirigir según el caso
+    if request.session.get('votante_id'):
+        return redirect('appVotante:panel_votante')
+
+    if request.session.get('user_id'):
+        rol = request.session.get('rol')
+        if rol == 'gestor':
+            return redirect('appGestor:gestor')
+        else:
+            return redirect('inicio')
+        
     if request.method == 'POST':
         form = LoginVotanteForm(request.POST)
         if form.is_valid():
@@ -51,7 +62,7 @@ def generar_token(usuario):
     nuevo_token = TokenVotante.objects.create(
         usuario=usuario,
         token=str(uuid.uuid4()),  # genera un UUID aleatorio único
-        expiracion=timezone.now() + timedelta(days=3)
+        expiracion=timezone.now() + timedelta(minutes=20)
     )
 
     # ✅ 3. Retornar el valor del token
@@ -110,6 +121,11 @@ def validar_token(request):
         token_obj.delete()  # Limpia tokens viejos
         return render(request, 'appVotante/token_invalido.html', {'motivo': 'El token ha expirado'})
 
+    if Voto.objects.filter(votante=token_obj.usuario).exists():
+        # Opcional: eliminar token para que no vuelva a usarlo
+        token_obj.delete()
+        return render(request, 'appVotante/token_invalido.html', {'motivo': 'Ya realizaste tu voto, no puedes volver a ingresar.'})
+    
     # 💾 3. Guardar sesión del votante
     request.session['votante_id'] = token_obj.usuario.idUsuario
 
