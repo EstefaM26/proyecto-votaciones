@@ -9,6 +9,10 @@ from django.utils import timezone
 from votos.models import Usuario, Candidato, Propuesta
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from .models import Candidato, Propuesta
+import random
 
 
 
@@ -49,18 +53,17 @@ def index(request):
 
 
 
-emojis = ['📚', '🎨', '🌱', '🏃‍♀️', '💡', '🧠', '🎤', '🛠️', '🧪', '📢']
+emojis = ['🔥', '🌟', '💡', '✅', '🎯']
+
 def detalles_candidato(request, idCandidato):
     candidato = Candidato.objects.filter(idCandidato=idCandidato).select_related('usuario').first()
     if not candidato:
         messages.error(request, 'Candidato no encontrado')
         return redirect('index')
     
-    
     propuestas = Propuesta.objects.filter(candidato=candidato)
-
     for propuesta in propuestas:
-     propuesta.emoji = random.choice(emojis)
+        propuesta.emoji = random.choice(emojis)
 
     cualidades = candidato.cualidades.order_by('-idCualidad')[:4]
     for cualidad in cualidades:
@@ -72,6 +75,8 @@ def detalles_candidato(request, idCandidato):
         'cualidades': cualidades
     }
     return render(request, 'detalle_candidato.html', context)
+
+
 
 
 

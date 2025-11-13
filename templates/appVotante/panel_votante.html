@@ -13,21 +13,26 @@
 
   <style>
     body {
-      background: linear-gradient(to bottom right, #f5f7f6, #166534, #ebf2ef);
+      background: linear-gradient(to bottom right, #f5f7f6, #f7f9f8, #ebf2ef);
       min-height: 100vh;
     }
 
     .tarjeta {
       cursor: pointer;
-      background: linear-gradient(135deg, rgba(16, 94, 41, 0.9), rgba(22, 163, 74, 0.7));
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      backdrop-filter: blur(10px);
+      background: linear-gradient(135deg, rgba(246, 247, 247, 0.9), rgba(249, 251, 250, 0.7));
+      border: 1px solid rgba(14, 14, 14, 0.4);
+      color: black;
       transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(11, 11, 11, 0.2);
     }
 
     .tarjeta:hover {
       transform: translateY(-6px);
-      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.3);
+      box-shadow: 0 10px 25px rgba(11, 11, 11, 0.3);
+    }
+
+    h1 {
+        color: black;
     }
 
     
@@ -53,7 +58,7 @@
       </form>
     </div>
 
-    <!-- Tarjetas -->
+     <!-- Tarjetas -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
       {% for candidato in page_obj %}
       <div onclick="window.location.href='{% url 'detalles_candidato' candidato.idCandidato %}'"
@@ -67,32 +72,73 @@
         <!-- Foto -->
         <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center">
           {% if candidato.foto %}
-          <img src="{% static 'img/laura.png' %}" alt="Foto de {{ candidato.usuario.nombres_usuario }}"
+          <img src="{{ candidato.foto_url }}" alt="Foto de {{ candidato.usuario.nombres_usuario }}" class="object-cover w-full h-full">
+
             class="object-cover w-full h-full">
-          {% else %}
-          <img src="{% static 'img/maria.png' %}" alt="Sin foto" class="object-cover w-full h-full">
+          
           {% endif %}
         </div>
 
         <!-- Información -->
         <div class="md:w-1/2 p-8 flex flex-col items-center justify-center text-center space-y-3">
           <h2 class="text-2xl font-bold">{{ candidato.usuario.nombres_usuario }} {{ candidato.usuario.apellidos_usuario }}</h2>
-          <p class="text-gray-200"><span class="font-semibold">Ficha:</span> {{ candidato.usuario.Ficha.numeroFicha }}</p>
-          <p class="text-gray-200"><span class="font-semibold">Aspirante a:</span> {{ candidato.vacante.nombre_postulacion }}</p>
+          <p class="text-black-200"><span class="font-semibold">Ficha:</span> {{ candidato.usuario.Ficha.numeroFicha }}</p>
+          <p class="text-black-200"><span class="font-semibold">Aspirante a:</span> {{ candidato.vacante.nombre_postulacion }}</p>
 
           <!-- Logo SENA -->
           <div class="mt-8">
-            <img src="{% static 'img/Logo blanco.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
+            <img src="{% static 'img/logoSena1.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
           </div>
         </div>
       </div>
       {% empty %}
-      <p class="text-center text-gray-200 col-span-2">No hay candidatos registrados.</p>
+      
       {% endfor %}
 
-     
+      <!-- Tarjeta adicional 1 -->
+      <div onclick="window.location.href='#'"
+        class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center">
+        <div class="absolute top-4 right-4 bg-green-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">#005</div>
+        <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center">
+          <img src="{% static 'img/laura.png' %}" alt="Foto de candidato" class="object-cover w-full h-full">
+        </div>
+        <div class="md:w-1/2 p-8 flex flex-col items-center justify-center text-center space-y-3">
+          <h2 class="text-2xl font-bold">Juan Martínez</h2>
+          <p class="text-black-200"><span class="font-semibold">Ficha:</span> 963852</p>
+          <p class="text-black-200"><span class="font-semibold">Aspirante a:</span> Representante de Convivencia</p>
+          <div class="mt-8">
+            <img src="{% static 'img/logoSena1.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
+          </div>
+        </div>
+      </div>
 
+      <div onclick="window.location.href='#'"
+        class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center">
+        <div class="absolute top-4 right-4 bg-green-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">#007</div>
+        <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center">
+          <img src="{% static 'img/laura.png' %}" alt="Foto de candidata" class="object-cover w-full h-full">
+        </div>
+        <div class="md:w-1/2 p-8 flex flex-col items-center justify-center text-center space-y-3">
+          <h2 class="text-2xl font-bold">Lucía Ramírez</h2>
+          <p class="text-black-200"><span class="font-semibold">Ficha:</span> 852963</p>
+          <p class="text-black-200"><span class="font-semibold">Aspirante a:</span> Representante Académico</p>
+          <div class="mt-8">
+            <img src="{% static 'img/logoSena1.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
+          </div>
+        </div>
+      </div>
+
+      <div onclick="confirmarVotoEnBlanco()"
+     class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center md:col-span-2">
+    <div class="md:w-full p-8 flex flex-col items-center justify-center text-center space-y-3">
+        <h2 class="text-2xl font-bold">Voto en blanco</h2>
+        <div class="mt-8">
+            <img src="{% static 'img/logoSena1.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
+        </div>
     </div>
+</div>
+
+</div>
 
     <!-- Paginación -->
     <div class="mt-10 flex justify-center">
@@ -120,5 +166,33 @@
   </main>
 
   {% include 'components/footer.html' %}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+function confirmarVotoEnBlanco() {
+    Swal.fire({
+        title: '¿Estás seguro?',
+        text: "Tu voto en blanco será registrado.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Sí, votar en blanco',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Por ahora solo mostramos un mensaje, sin redirigir
+            Swal.fire(
+                '¡Confirmado!',
+                'Tu voto en blanco ha sido registrado (simulación).',
+                'success'
+            );
+        }
+    });
+}
+</script>
+
+
 </body>
 </html>

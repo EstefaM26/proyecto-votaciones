@@ -11,7 +11,10 @@ import uuid
 from .forms import LoginVotanteForm
 from django.core.mail import send_mail
 from datetime import timedelta
-from django.utils import timezone
+from django.shortcuts import render, get_object_or_404
+from votos.models import Candidato
+
+
 
 
 # Vista principal del votante: lista de candidatos con búsqueda y paginación
@@ -195,4 +198,7 @@ def lista_candidatos(request):
 
 def no_autorizado(request):
     return render(request, 'no_autorizado.html')
+
+
+
 

@@ -364,3 +364,5 @@ def actualizar_perfil(request):
     }
     return render(request, 'appCandidato/actualizar_perfil.html', context)
 
+
+
