@@ -44,12 +44,24 @@ class TipoDocumento(models.Model):
     descripcion = models.CharField(max_length=50, null=False)
     def __str__(self):
         return self.sigla
+    
+    
+    # Jornada (Mañana, Tarde, Noche)
+class Jornada(models.Model):
+    idJornada = models.AutoField(primary_key=True)
+    tipo_jornada = models.CharField(max_length=50, unique=True, null=False)
+    descripcion = models.CharField(max_length=100, blank=True, null=True)
+    activa = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.tipo_jornada
 
 #usuarios   
 class Usuario(models.Model):
     idUsuario = models.AutoField(primary_key=True)
     Estado = models.ForeignKey(Estado, on_delete=models.CASCADE)
     Ficha = models.ForeignKey(Ficha, on_delete=models.CASCADE)
+    Jornada = models.ForeignKey(Jornada, on_delete=models.CASCADE)
     nombres_usuario = models.CharField(max_length=50, null=False)
     apellidos_usuario = models.CharField(max_length=50, null=False)
     idTipoDocumento = models.ForeignKey(TipoDocumento, on_delete=models.CASCADE)
@@ -152,3 +164,4 @@ class TokenVotante(models.Model):
 
     def __str__(self):
         return f"Token para {self.usuario.nombres_usuario}"
+
