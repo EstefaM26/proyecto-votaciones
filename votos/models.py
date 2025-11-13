@@ -113,18 +113,27 @@ class Cualidad(models.Model):
 # cada candidato tiene un usuario, una foto, una vacante, un estado y cuatro cualidades
 class Candidato(models.Model):
     idCandidato = models.AutoField(primary_key=True)
-    usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE)
+    # 🔹 Ahora puede ser null porque el voto en blanco no tiene usuario real
+    usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, null=True, blank=True)
     fecha_postulacion = models.DateTimeField(auto_now_add=True)
     fin_postulacion = models.DateTimeField()
     foto = models.FileField(upload_to='fotos_candidatos/', null=True, blank=True)
     vacante = models.ForeignKey(Postulacion, on_delete=models.CASCADE, null=True, blank=True)
-    cualidades = models.ManyToManyField(Cualidad, related_name='candidatos', blank=True)
+    cualidades = models.ManyToManyField('Cualidad', related_name='candidatos', blank=True)
+
+    # ⚪ Campo nuevo: marca si es un "Voto en Blanco"
+    es_blanco = models.BooleanField(default=False)
 
     @property
     def foto_url(self):
         if self.foto and hasattr(self.foto, 'url'):
             return self.foto.url
         return '/static/img/default-user.png'
+
+    def __str__(self):
+        if self.es_blanco:
+            return f"🗳️ Voto en Blanco ({self.vacante.nombre_postulacion})"
+        return self.usuario.nombres_usuario if self.usuario else "Candidato sin usuario"
 
 
 
@@ -164,4 +173,35 @@ class TokenVotante(models.Model):
 
     def __str__(self):
         return f"Token para {self.usuario.nombres_usuario}"
+    
+class CandidatoHistorico(models.Model):
+    idHistorico = models.AutoField(primary_key=True)
+    candidato = models.ForeignKey('Candidato', on_delete=models.SET_NULL, null=True, blank=True)
+    vacante = models.ForeignKey('Postulacion', on_delete=models.CASCADE)
+    usuario = models.ForeignKey('Usuario', on_delete=models.SET_NULL, null=True, blank=True)
+    fecha_postulacion = models.DateTimeField()
+    fin_postulacion = models.DateTimeField()
+    total_votos = models.PositiveIntegerField(default=0)
+    
+    resultado = models.CharField(
+        max_length=50,
+        null=True,
+        blank=True,
+        choices=[
+            ('GANADOR', 'Ganador'),
+            ('NO_ELEGIDO', 'No elegido'),
+            ('DESCALIFICADO', 'Descalificado')
+        ]
+    )
+
+    # Guardamos si este histórico corresponde a un voto en blanco
+    es_blanco = models.BooleanField(default=False)
+
+    fecha_registro = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        if self.es_blanco:
+            return f"🗳️ Voto en Blanco - {self.vacante.nombre_postulacion}"
+        return f"{self.usuario.nombres_usuario if self.usuario else 'Sin Usuario'} - {self.vacante.nombre_postulacion}"
+
 
