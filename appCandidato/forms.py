@@ -4,10 +4,9 @@ from votos.models import Candidato, Propuesta, Postulacion, Cualidad
 class Actualizar_foto(forms.ModelForm):
     class Meta:
         model = Candidato
-        fields = ['foto', 'vacante', 'cualidades']
+        fields = ['foto', 'cualidades']
         widgets = {
             'foto': forms.ClearableFileInput(attrs={'class': 'form-control'}),
-            'vacante': forms.Select(attrs={'class': 'form-control'}),
             'cualidades': forms.CheckboxSelectMultiple(),
         }
 

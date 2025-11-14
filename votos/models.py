@@ -8,6 +8,9 @@ import uuid
 
 
 
+
+
+
 #roles gestor, candidato, votante
 class Roles(models.Model):
     idRol = models.AutoField(primary_key=True)
@@ -99,14 +102,16 @@ class Cualidad(models.Model):
 
 
 # cada candidato tiene un usuario, una foto, una vacante, un estado y cuatro cualidades
+
+
 class Candidato(models.Model):
     idCandidato = models.AutoField(primary_key=True)
-    usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE)
-    fecha_postulacion = models.DateTimeField(auto_now_add=True)
-    fin_postulacion = models.DateTimeField()
-    foto = models.FileField(upload_to='fotos_candidatos/', null=True, blank=True)
-    vacante = models.ForeignKey(Postulacion, on_delete=models.CASCADE, null=True, blank=True)
-    cualidades = models.ManyToManyField(Cualidad, related_name='candidatos', blank=True)
+    usuario = models.OneToOneField('votos.Usuario', on_delete=models.CASCADE, related_name='candidato')
+    nombre_candidato = models.CharField(max_length=100)
+    propuesta = models.TextField(blank=True, null=True)
+    foto = models.ImageField(upload_to='fotos_candidatos/', blank=True, null=True)
+    cualidades = models.ManyToManyField('votos.Cualidad', blank=True, related_name='candidatos')
+    fecha_registro = models.DateTimeField(auto_now_add=True)
 
     @property
     def foto_url(self):
@@ -114,12 +119,17 @@ class Candidato(models.Model):
             return self.foto.url
         return '/static/img/default-user.png'
 
+    def __str__(self):
+        return self.nombre_candidato or f"Candidato {self.usuario.nombres_usuario}"
+
+
+
 
 
 
 # propuestas de los candidatos
 class Propuesta(models.Model):
-    candidato = models.ForeignKey(Candidato, on_delete=models.CASCADE)
+    candidato = models.ForeignKey('appCandidato.Candidato', on_delete=models.CASCADE, related_name='propuestas')
     titulo = models.CharField(max_length=50, null=False)
     descripcion = models.TextField(max_length=400, null=False)
     video = models.FileField(upload_to='videos/', null=True, blank=True)
@@ -129,8 +139,8 @@ class Propuesta(models.Model):
 
 # votos realizados por los votantes
 class Voto(models.Model):
-    votante = models.ForeignKey(Usuario, on_delete=models.CASCADE)
-    candidato = models.ForeignKey(Candidato, on_delete=models.CASCADE)
+    votante = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name='votos')
+    candidato = models.ForeignKey('appCandidato.Candidato', on_delete=models.CASCADE, related_name='votos')
     fecha_voto = models.DateTimeField(auto_now_add=True)
 
     class Meta:

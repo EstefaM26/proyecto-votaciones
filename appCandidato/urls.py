@@ -14,6 +14,9 @@ urlpatterns = [
     path('no-autorizado/', views.no_autorizado, name='no_autorizado'),
     path('validar_mi_informacion/', views.validar_mi_informacion, name='validar_mi_informacion'),
     path('prueba_autenticacion/', views.prueba_autenticacion),
+    path('detalles_candidato/<int:idCandidato>/', views.detalles_candidato, name='detalles_candidato'),
+
+    path('volver-candidato/', views.volver_candidato, name='volver_candidato'),
 
     path('candidato/registro_informacion/actualizar_perfil/', views.actualizar_perfil, name='actualizar_perfil'),
     

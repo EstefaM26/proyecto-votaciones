@@ -365,4 +365,80 @@ def actualizar_perfil(request):
     return render(request, 'appCandidato/actualizar_perfil.html', context)
 
 
+# appCandidato/views.py
+from django.shortcuts import render, redirect
+from .models import Candidato
+from votos.models import Propuesta  # si lo necesitas
+import random
+
+emojis = ['😃','💪','🔥','🌟']  # ejemplo
+
+# appCandidato/views.py
+from django.shortcuts import render, get_object_or_404
+from .models import Candidato
+
+def detalles_candidato(request, idCandidato):
+    # Obtener el candidato o devolver 404 si no existe
+    candidato = get_object_or_404(Candidato, idCandidato=idCandidato)
+
+    
+    # Obtener las 4 últimas cualidades del candidato
+    cualidades = candidato.cualidades.order_by('-idCualidad')[:4]
+
+    # Obtener las 4 últimas propuestas del candidato
+    # Suponiendo que haya un campo ManyToMany o ForeignKey llamado 'propuestas'
+    # Si es un ForeignKey en otra tabla, se podría hacer algo como candidato.propuesta_set.all()
+    if hasattr(candidato, 'propuestas'):
+        propuestas = candidato.propuestas.order_by('-id')[:4]
+    else:
+        propuestas = []
+
+    # Foto y video (asumiendo que son campos ImageField y FileField)
+    foto = candidato.foto if hasattr(candidato, 'foto') else None
+    video = candidato.video if hasattr(candidato, 'video') else None
+
+    # Pasar todos los datos al template
+    context = {
+        'candidato': candidato,
+        'cualidades': cualidades,
+        'propuestas': propuestas,
+        'foto': foto,
+        'video': video,
+    }
+
+    return render(request, 'detalle_candidato.html',  {'candiadto': candidato}, context)
+
+
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+
+
+@csrf_exempt  # si usas fetch y csrf
+def volver_candidato(request):
+    if request.method == 'POST':
+        id_usuario = request.POST.get('idUsuario')
+        propuesta = request.POST.get('propuesta')
+        cualidades_ids = request.POST.getlist('cualidades[]')
+        foto = request.FILES.get('foto')
+
+        usuario = Usuario.objects.filter(idUsuario=id_usuario).first()
+        if not usuario:
+            return JsonResponse({'ok': False, 'msg': 'Usuario no encontrado'})
+
+        # Crear o actualizar candidato
+        candidato, created = Candidato.objects.get_or_create(usuario=usuario)
+        candidato.propuesta = propuesta
+        if foto:
+            candidato.foto = foto
+        candidato.save()
+
+        # Actualizar cualidades
+        if cualidades_ids:
+            candidato.cualidades.set(Cualidad.objects.filter(id__in=cualidades_ids))
+
+        return JsonResponse({'ok': True, 'msg': 'Candidato registrado correctamente'})
+    return JsonResponse({'ok': False, 'msg': 'Método no permitido'})
+
+
+
 

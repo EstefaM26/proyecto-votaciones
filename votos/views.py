@@ -53,28 +53,6 @@ def index(request):
 
 
 
-emojis = ['🔥', '🌟', '💡', '✅', '🎯']
-
-def detalles_candidato(request, idCandidato):
-    candidato = Candidato.objects.filter(idCandidato=idCandidato).select_related('usuario').first()
-    if not candidato:
-        messages.error(request, 'Candidato no encontrado')
-        return redirect('index')
-    
-    propuestas = Propuesta.objects.filter(candidato=candidato)
-    for propuesta in propuestas:
-        propuesta.emoji = random.choice(emojis)
-
-    cualidades = candidato.cualidades.order_by('-idCualidad')[:4]
-    for cualidad in cualidades:
-        cualidad.emoji = random.choice(emojis)
-
-    context = {
-        'candidato': candidato,
-        'propuestas': propuestas,
-        'cualidades': cualidades
-    }
-    return render(request, 'detalle_candidato.html', context)
 
 
 
@@ -82,5 +60,20 @@ def detalles_candidato(request, idCandidato):
 
 def no_autorizado(request):
     return render(request, 'no_autorizado.html')
+
+from django.core.paginator import Paginator
+from appCandidato.models import Candidato
+
+def panel_votante(request):
+    candidatos = Candidato.objects.select_related('usuario').all()
+    paginator = Paginator(candidatos, 8)  # 8 por página
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        'page_obj': page_obj
+    }
+    return render(request, 'appVotante/panel_votante.html', context)
+
 
 

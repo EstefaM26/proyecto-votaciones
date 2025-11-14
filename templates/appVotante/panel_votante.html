@@ -59,44 +59,74 @@
     </div>
 
      <!-- Tarjetas -->
+      
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
-      {% for candidato in page_obj %}
-      <div onclick="window.location.href='{% url 'detalles_candidato' candidato.idCandidato %}'"
-        class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center">
+    {% for candidato in page_obj %}
+    <div onclick="window.location.href='{% url 'appCandidato:detalles_candidato' candidato.idCandidato %}'"
+
+        class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center cursor-pointer shadow-lg hover:shadow-2xl transition">
 
         <!-- Número del tarjetón -->
         <div class="absolute top-4 right-4 bg-green-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">
-          #{{ forloop.counter|stringformat:"03d" }}
+            #{{ forloop.counter|stringformat:"03d" }}
         </div>
 
-        <!-- Foto -->
-        <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center">
-          {% if candidato.foto %}
-          <img src="{{ candidato.foto_url }}" alt="Foto de {{ candidato.usuario.nombres_usuario }}" class="object-cover w-full h-full">
-
-            class="object-cover w-full h-full">
-          
-          {% endif %}
+        <!-- Foto del candidato -->
+        <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center bg-gray-100">
+            {% if candidato.usuario.foto %} 
+              <img src="{{ candidato.usuario.foto.url }}" alt="{{ candidato.usuario.nombre }}">
+            {% else %}
+              <img src="{% static 'img/default-user.png' %}">
+            {% endif %}
         </div>
 
         <!-- Información -->
         <div class="md:w-1/2 p-8 flex flex-col items-center justify-center text-center space-y-3">
-          <h2 class="text-2xl font-bold">{{ candidato.usuario.nombres_usuario }} {{ candidato.usuario.apellidos_usuario }}</h2>
-          <p class="text-black-200"><span class="font-semibold">Ficha:</span> {{ candidato.usuario.Ficha.numeroFicha }}</p>
-          <p class="text-black-200"><span class="font-semibold">Aspirante a:</span> {{ candidato.vacante.nombre_postulacion }}</p>
 
-          <!-- Logo SENA -->
-          <div class="mt-8">
-            <img src="{% static 'img/logoSena1.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
-          </div>
+            <h2 class="text-2xl font-bold">
+                {{ candidato.usuario.nombre }}
+            </h2>
+
+            <p class="text-black-600">
+                <span class="font-semibold">Ficha:</span>
+                {{ candidato.usuario.ficha }}
+            </p>
+
+            <!-- Propuesta resumida -->
+            {% if candidato.propuesta %}
+            <p class="text-black-500 text-sm">
+                <span class="font-semibold">Propuesta:</span>
+                {{ candidato.usuario.propuesta|truncatechars:80 }}
+            </p>
+            {% endif %}
+
+            <!-- Cualidades -->
+            {% if candidato.cualidades.all %}
+            <p class="text-black-500 text-sm">
+                <span class="font-semibold">Cualidades:</span>
+                {% for cualidad in candidato.usuario.cualidades.all %}
+                  {{ cualidad.nombre }}{% if not forloop.last %}, {% endif %} 
+                {% endfor %}
+            </p>
+            {% endif %}
+
+            <!-- Logo SENA -->
+            <div class="mt-8">
+                <img src="{% static 'img/logoSena1.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
+            </div>
         </div>
-      </div>
-      {% empty %}
+
+    </div>
+    
+    
+
+
+
+
       
-      {% endfor %}
 
       <!-- Tarjeta adicional 1 -->
-      <div onclick="window.location.href='#'"
+      <div onclick="window.location.href='{% url 'appCandidato:detalles_candidato' candidato.idCandidato %}'"
         class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center">
         <div class="absolute top-4 right-4 bg-green-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">#005</div>
         <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center">
@@ -111,22 +141,9 @@
           </div>
         </div>
       </div>
+      {% endfor %}
 
-      <div onclick="window.location.href='#'"
-        class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center">
-        <div class="absolute top-4 right-4 bg-green-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">#007</div>
-        <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center">
-          <img src="{% static 'img/laura.png' %}" alt="Foto de candidata" class="object-cover w-full h-full">
-        </div>
-        <div class="md:w-1/2 p-8 flex flex-col items-center justify-center text-center space-y-3">
-          <h2 class="text-2xl font-bold">Lucía Ramírez</h2>
-          <p class="text-black-200"><span class="font-semibold">Ficha:</span> 852963</p>
-          <p class="text-black-200"><span class="font-semibold">Aspirante a:</span> Representante Académico</p>
-          <div class="mt-8">
-            <img src="{% static 'img/logoSena1.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
-          </div>
-        </div>
-      </div>
+     
 
       <div onclick="confirmarVotoEnBlanco()"
      class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center md:col-span-2">
@@ -139,6 +156,7 @@
 </div>
 
 </div>
+
 
     <!-- Paginación -->
     <div class="mt-10 flex justify-center">

@@ -125,32 +125,24 @@ def validar_token(request):
 @role_required(['votante'])
 def votante_view(request):
     query = request.GET.get('q', '')
-    
-    # Trae solo os candidatos que tiene foto y propuesta
-    candidatos = (
-        Candidato.objects.select_related('usuario', 'vacante') 
-                                   .prefetch_related('cualidades') 
-                                   .filter(propuesta__isnull=False) # tiene almenos una propuesta
-                                   .filter(foto__isnull=False) # tiene una foto cargada
-                                   .exclude(foto__exact='') # la foto no esta vacia
-                                   .distinct()
-    )    
 
-    print("Candidatos mostrados:", list(candidatos.values_list('idCandidato', flat=True)))                               
+    # Trae todos los candidatos y sus relaciones, sin filtrar por foto/propuesta
+    candidatos = Candidato.objects.select_related('usuario')\
+                                  .prefetch_related('cualidades')\
+                                  .all().distinct()
 
-
+    # Filtro de búsqueda por nombre del usuario
     if query:
         candidatos = candidatos.filter(usuario__nombres_usuario__icontains=query)
 
-    # paginacion 
-    paginator = Paginator(candidatos, 6)  # 6 candidatos por página
+    # Paginación: 6 candidatos por página
+    paginator = Paginator(candidatos, 6)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
-    # si no hay candidatos, mostrar mensaje de advertencia
-
-    if not page_obj:
-        messages.warning(request, "⚠️ No hay candidatos disponibles por el momento." )
+    # Mensaje si no hay candidatos
+    if not page_obj.object_list:
+        messages.warning(request, "⚠️ No hay candidatos disponibles por el momento.")
 
     return render(request, 'appVotante/panel_votante.html', {
         'page_obj': page_obj,
