@@ -61,13 +61,12 @@ class Usuario(models.Model):
     idUsuario = models.AutoField(primary_key=True)
     Estado = models.ForeignKey(Estado, on_delete=models.CASCADE)
     Ficha = models.ForeignKey(Ficha, on_delete=models.CASCADE)
-    Jornada = models.ForeignKey(Jornada, on_delete=models.CASCADE)
+    Jornada = models.ForeignKey(Jornada, on_delete=models.CASCADE, null=True, blank=True)
     nombres_usuario = models.CharField(max_length=50, null=False)
     apellidos_usuario = models.CharField(max_length=50, null=False)
     idTipoDocumento = models.ForeignKey(TipoDocumento, on_delete=models.CASCADE)
     numero_documento = models.BigIntegerField(null=False, unique=True)
     email_usuario = models.EmailField(unique=True, null=False)
-    numero_celular = models.BigIntegerField()
     rol = models.ForeignKey(Roles, on_delete=models.CASCADE, default=1)
     def __str__(self):
         return self.nombres_usuario

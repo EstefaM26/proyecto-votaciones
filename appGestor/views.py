@@ -34,7 +34,7 @@ def login(request):
     # 🔒 Si ya hay sesión de gestor o votante, redirigir
     if request.session.get('user_id'):
         rol = request.session.get('rol')
-        if rol == 'gestor':
+        if rol == 'bienestar':
             return redirect('appGestor:gestor')
         elif rol == 'candidato':
             return redirect('appCandidato:candidato')
@@ -82,10 +82,8 @@ def login(request):
                 request.session['rol'] = rol  # Guardamos en sesión
 
                 # Redirección según rol
-                if rol == 'gestor':
+                if rol == 'bienestar':
                     return redirect('appGestor:gestor')
-                elif rol == 'candidato':
-                    return redirect('appCandidato:candidato')
                 elif rol == 'votante':
                     return redirect('appVotante:panel_votante')
                 
@@ -108,7 +106,7 @@ def logout_view(request):
     request.session.flush()  
     return redirect('inicio')  
 
-@role_required(['gestor'])
+@role_required(['bienestar'])
 @csrf_exempt
 def gestor(request):
     if not request.session.get('is_authenticated'):

@@ -2,8 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 
 from .utils import validar_contrasena
-from .models import Usuario, Password, FechaVotacion, Candidato, Propuesta, Voto, TokenVotante
-import hashlib, random
+from .models import FechaVotacion, Candidato, Propuesta
+import random
 from datetime import datetime,timedelta
 from django.utils import timezone
 from votos.models import Usuario, Candidato, Propuesta
@@ -31,8 +31,8 @@ def index(request):
     tipo_usuario = None
     if votante_id:
         tipo_usuario = 'votante'
-    elif rol == 'gestor':
-        tipo_usuario = 'gestor'
+    elif rol == 'bienestar':
+        tipo_usuario = 'bienestar'
     elif rol == 'admin':
         tipo_usuario = 'admin'
 
