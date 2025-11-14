@@ -82,6 +82,3 @@ for u in usuarios_prueba:
     print(f"Usuario: {usuario.numero_documento}, Contraseña: {u['password']} (plana), MD5: {password_md5}")
 
 print("Inserción completa.")
-
-
-

@@ -52,7 +52,7 @@ def insertar_datos_iniciales(sender, **kwargs):
         idTipoDocumento=tipo_doc_cc,
         numero_documento=12345678,
         email_usuario='juan@example.com',
-        numero_celular=3001234567,
+        
         rol=rol_bienestar,
     )
 
