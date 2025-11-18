@@ -9,6 +9,10 @@ from django.utils import timezone
 from votos.models import Usuario, Candidato, Propuesta
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from .models import Candidato, Propuesta
+import random
 
 
 
@@ -73,23 +77,26 @@ def detalles_candidato(request, idCandidato):
     
     propuestas = Propuesta.objects.filter(candidato=candidato)
 
-    for propuesta in propuestas:
-     propuesta.emoji = random.choice(emojis)
 
-    cualidades = candidato.cualidades.order_by('-idCualidad')[:4]
-    for cualidad in cualidades:
-        cualidad.emoji = random.choice(emojis)
-
-    context = {
-        'candidato': candidato,
-        'propuestas': propuestas,
-        'cualidades': cualidades
-    }
-    return render(request, 'detalle_candidato.html', context)
 
 
 
 def no_autorizado(request):
     return render(request, 'no_autorizado.html')
+
+from django.core.paginator import Paginator
+from appCandidato.models import Candidato
+
+def panel_votante(request):
+    candidatos = Candidato.objects.select_related('usuario').all()
+    paginator = Paginator(candidatos, 8)  # 8 por página
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        'page_obj': page_obj
+    }
+    return render(request, 'appVotante/panel_votante.html', context)
+
 
 

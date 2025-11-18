@@ -1,0 +1,174 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ accion }} Candidato - Sistema Electoral SENA</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    {% include 'components/users/nav.html' %}
+
+    <!-- Botón para abrir el modal -->
+    <div class="text-center mt-10">
+        <button id="abrirModalBtn"
+            class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-md shadow transition-all">
+            <i class="fas fa-user-plus mr-2"></i> {{ accion }} Candidato
+        </button>
+    </div>
+
+    <!-- Fondo del modal -->
+    <div id="modalCandidato" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center z-50">
+        <!-- Contenedor del modal -->
+        <div class="bg-white rounded-lg shadow-lg w-full max-w-3xl p-6 relative transform transition-all scale-95 opacity-0">
+            
+            <!-- Botón cerrar -->
+            <button id="cerrarModalBtn" class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-2xl">
+                &times;
+            </button>
+
+            <!-- Título -->
+            <div class="pb-5 border-b border-gray-200 mb-6 text-center">
+                <h1 class="text-2xl font-bold text-gray-900">
+                    <i class="fas fa-user text-green-600"></i> {{ accion }} Candidato
+                </h1>
+                <p class="text-sm text-gray-600 mt-2">
+                    Completa la información del nuevo candidato
+                </p>
+            </div>
+
+            <!-- Formulario -->
+            <form method="POST" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Propuesta -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-file-alt text-green-600"></i> Propuesta *
+                    </label>
+                    {{ form.propuesta }}
+                </div>
+
+                <!-- Cualidades -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-star text-yellow-500"></i> Cualidades del Candidato *
+                    </label>
+                    {{ form.cualidades }}
+                </div>
+
+                 <!-- Vacante -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-briefcase text-green-600"></i> Vacante *
+                    </label>
+                    {{ form.vacante }}
+                </div>
+
+                <!-- Foto -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-camera text-green-600"></i> Foto del Candidato *
+                    </label>
+                    <input type="file" name="foto" id="fotoInput" accept="image/*"
+                        class="block w-full text-sm text-gray-600 border border-gray-300 rounded-md p-2 focus:ring-green-500 focus:border-green-500">
+                    <div class="mt-3">
+                        <img id="previewFoto" src="#" alt="Previsualización de foto" class="hidden w-32 h-32 rounded-full object-cover border">
+                    </div>
+                </div>
+
+                <!-- Video -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-video text-green-600"></i> Video de presentación (opcional)
+                    </label>
+                    <input type="file" name="video" id="videoInput" accept="video/*"
+                        class="block w-full text-sm text-gray-600 border border-gray-300 rounded-md p-2 focus:ring-green-500 focus:border-green-500">
+                    <div class="mt-3">
+                        <video id="previewVideo" controls class="hidden w-full rounded-lg max-h-64"></video>
+                    </div>
+                </div>
+
+               
+
+                <!-- Botones -->
+                <div class="flex space-x-4 pt-4">
+                    <button type="submit"
+                        class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-md shadow">
+                        <i class="fas fa-save mr-2"></i> {{ accion }}
+                    </button>
+                    <button type="button" id="cerrarModalBtn2"
+                        class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 rounded-md">
+                        <i class="fas fa-times mr-2"></i> Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% include 'components/footer.html' %}
+
+    <!-- Scripts -->
+    <script>
+        // Modal
+        const abrirModalBtn = document.getElementById('abrirModalBtn');
+        const cerrarModalBtn = document.getElementById('cerrarModalBtn');
+        const cerrarModalBtn2 = document.getElementById('cerrarModalBtn2');
+        const modal = document.getElementById('modalCandidato');
+        const modalContent = modal.querySelector('div');
+
+        abrirModalBtn.addEventListener('click', () => {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 100);
+        });
+
+        function cerrarModal() {
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 150);
+        }
+
+        cerrarModalBtn.addEventListener('click', cerrarModal);
+        cerrarModalBtn2.addEventListener('click', cerrarModal);
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) cerrarModal();
+        });
+
+        // Previsualización de FOTO
+        const fotoInput = document.getElementById('fotoInput');
+        const previewFoto = document.getElementById('previewFoto');
+
+        fotoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                previewFoto.src = URL.createObjectURL(file);
+                previewFoto.classList.remove('hidden');
+            } else {
+                previewFoto.classList.add('hidden');
+                previewFoto.src = '#';
+            }
+        });
+
+        // Previsualización de VIDEO
+        const videoInput = document.getElementById('videoInput');
+        const previewVideo = document.getElementById('previewVideo');
+
+        videoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                previewVideo.src = URL.createObjectURL(file);
+                previewVideo.classList.remove('hidden');
+            } else {
+                previewVideo.classList.add('hidden');
+                previewVideo.src = '';
+            }
+        });
+    </script>
+</body>
+</html>

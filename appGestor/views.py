@@ -519,35 +519,8 @@ def enviar_mensaje_masivo(request):
 
 
 
-def volver_candidato(request):
-    if request.method == "POST":
-        try:
-            data = json.loads(request.body)
-            id_usuario = data.get("idUsuario")
-            
-            usuario = Usuario.objects.get(idUsuario=id_usuario)
-            
-            # Cambiar rol a "candidato" (idRol=2 como ejemplo)
-            rol_candidato = Roles.objects.get(idRol=2)
-            usuario.rol = rol_candidato
-            usuario.save()
 
-            # Crear candidato con fecha de finalización
-            Candidato.objects.create(
-                usuario=usuario,
-                fin_postulacion=datetime.now() + timedelta(days=10)
-            )
 
-            return JsonResponse({"ok": True, "mensaje": "Usuario convertido en candidato."})
-        
-        except Usuario.DoesNotExist:
-            return JsonResponse({"ok": False, "error": "Usuario no encontrado."})
-        except Roles.DoesNotExist:
-            return JsonResponse({"ok": False, "error": "Rol de candidato no encontrado."})
-        except Exception as e:
-            return JsonResponse({"ok": False, "error": f"Error interno: {str(e)}"})
-
-    return JsonResponse({"ok": False, "error": "Método no permitido"}, status=405)
 
 
 def no_autorizado(request):
