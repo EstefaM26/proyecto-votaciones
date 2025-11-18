@@ -19,7 +19,7 @@ from votos.models import (
 )
 
 # Importar modelos de appCandidato
-from appCandidato.models import Candidato
+
 
 # -------------------------------
 # Registro de modelos en el admin

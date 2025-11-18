@@ -144,7 +144,7 @@ class Candidato(models.Model):
 
 # propuestas de los candidatos
 class Propuesta(models.Model):
-    candidato = models.ForeignKey('appCandidato.Candidato', on_delete=models.CASCADE, related_name='propuestas')
+    candidato = models.ForeignKey('Candidato', on_delete=models.CASCADE, related_name='propuestas')
     titulo = models.CharField(max_length=50, null=False)
     descripcion = models.TextField(max_length=400, null=False)
     video = models.FileField(upload_to='videos/', null=True, blank=True)
@@ -155,7 +155,7 @@ class Propuesta(models.Model):
 # votos realizados por los votantes
 class Voto(models.Model):
     votante = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name='votos')
-    candidato = models.ForeignKey('appCandidato.Candidato', on_delete=models.CASCADE, related_name='votos')
+    candidato = models.ForeignKey('Candidato', on_delete=models.CASCADE, related_name='votos')
     fecha_voto = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -3,7 +3,7 @@ from django.contrib import messages
 
 from votos.models import Usuario ,Candidato, Propuesta
 from django.core.paginator import Paginator
-from django.db.models import Q
+
 from .forms import Actualizar_foto, ActualizarPropuesta
 from django.http import JsonResponse
 from .decorators import role_required
@@ -364,18 +364,6 @@ def actualizar_perfil(request):
     }
     return render(request, 'appCandidato/actualizar_perfil.html', context)
 
-
-# appCandidato/views.py
-from django.shortcuts import render, redirect
-from .models import Candidato
-from votos.models import Propuesta  # si lo necesitas
-import random
-
-emojis = ['😃','💪','🔥','🌟']  # ejemplo
-
-# appCandidato/views.py
-from django.shortcuts import render, get_object_or_404
-from .models import Candidato
 
 def detalles_candidato(request, idCandidato):
     # Obtener el candidato o devolver 404 si no existe

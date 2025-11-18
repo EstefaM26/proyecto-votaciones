@@ -2,16 +2,16 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 
 from .utils import validar_contrasena
-from .models import FechaVotacion, Candidato, Propuesta
+
 import random
 from datetime import datetime,timedelta
 from django.utils import timezone
-from votos.models import Usuario, Candidato, Propuesta
+from votos.models import Usuario, Candidato, Propuesta, FechaVotacion
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from .models import Candidato, Propuesta
+
 import random
 
 
@@ -85,7 +85,7 @@ def no_autorizado(request):
     return render(request, 'no_autorizado.html')
 
 from django.core.paginator import Paginator
-from appCandidato.models import Candidato
+
 
 def panel_votante(request):
     candidatos = Candidato.objects.select_related('usuario').all()
