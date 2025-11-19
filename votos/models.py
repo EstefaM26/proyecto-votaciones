@@ -34,11 +34,7 @@ class Ficha(models.Model):
         return str(self.numeroFicha)
 
 #estado activo, inactivo
-class Estado(models.Model):
-    idEstado = models.AutoField(primary_key=True)
-    estado = models.CharField(max_length=50, unique=True)
-    def __str__(self):
-        return self.estado
+
 
 #tipo de documento cedula, tarjeta de identidad, pasaporte
 class TipoDocumento(models.Model):
@@ -62,14 +58,13 @@ class Jornada(models.Model):
 #usuarios   
 class Usuario(models.Model):
     idUsuario = models.AutoField(primary_key=True)
-    Estado = models.ForeignKey(Estado, on_delete=models.CASCADE)
-    Ficha = models.ForeignKey(Ficha, on_delete=models.CASCADE)
+    Ficha = models.ForeignKey(Ficha, on_delete=models.CASCADE, null=True, blank=True)
     Jornada = models.ForeignKey(Jornada, on_delete=models.CASCADE, null=True, blank=True)
     nombres_usuario = models.CharField(max_length=50, null=False)
     apellidos_usuario = models.CharField(max_length=50, null=False)
     idTipoDocumento = models.ForeignKey(TipoDocumento, on_delete=models.CASCADE)
     numero_documento = models.BigIntegerField(null=False, unique=True)
-    email_usuario = models.EmailField(unique=True, null=False)
+    email_usuario = models.EmailField(null=True, blank=True)
     rol = models.ForeignKey(Roles, on_delete=models.CASCADE, default=1)
     def __str__(self):
         return self.nombres_usuario

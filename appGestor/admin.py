@@ -7,7 +7,6 @@ from votos.models import (
     Roles,
     Programas,
     Ficha,
-    Estado,
     TipoDocumento,
     Usuario,
     Password,
@@ -29,7 +28,6 @@ from votos.models import (
 admin.site.register(Roles)
 admin.site.register(Programas)
 admin.site.register(Ficha)
-admin.site.register(Estado)
 admin.site.register(TipoDocumento)
 admin.site.register(Usuario)
 admin.site.register(Password)

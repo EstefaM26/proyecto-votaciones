@@ -7,7 +7,7 @@ from django.dispatch import receiver
 from django.utils import timezone
 
 from votos.models import (
-    Roles, Estado, TipoDocumento, Programas, Ficha,
+    Roles, TipoDocumento, Programas, Ficha,
     Usuario, Password, Postulacion, Candidato
 )
 
@@ -24,8 +24,7 @@ def insertar_datos_iniciales(sender, **kwargs):
         Roles.objects.get_or_create(nombre=r)
 
     # Estados
-    for e in ['activo', 'inactivo']:
-        Estado.objects.get_or_create(estado=e)
+    
 
     # Tipos de documento
     tipos = [('CC', 'Cédula de Ciudadanía'),
@@ -40,13 +39,9 @@ def insertar_datos_iniciales(sender, **kwargs):
 
     # Usuario gestor de ejemplo
     rol_bienestar = Roles.objects.get(nombre='bienestar')
-    estado_activo = Estado.objects.get(estado='activo')
     tipo_doc_cc = TipoDocumento.objects.get(sigla='CC')
-    ficha = Ficha.objects.first()
 
     usuario, _ = Usuario.objects.get_or_create(
-        Estado=estado_activo,
-        Ficha=ficha,
         nombres_usuario='Juan',
         apellidos_usuario='Perez',
         idTipoDocumento=tipo_doc_cc,

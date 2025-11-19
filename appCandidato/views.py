@@ -365,6 +365,18 @@ def actualizar_perfil(request):
     return render(request, 'appCandidato/actualizar_perfil.html', context)
 
 
+# appCandidato/views.py
+from django.shortcuts import render, redirect
+
+
+import random
+
+emojis = ['😃','💪','🔥','🌟']  # ejemplo
+
+# appCandidato/views.py
+from django.shortcuts import render, get_object_or_404
+
+
 def detalles_candidato(request, idCandidato):
     # Obtener el candidato o devolver 404 si no existe
     candidato = get_object_or_404(Candidato, idCandidato=idCandidato)

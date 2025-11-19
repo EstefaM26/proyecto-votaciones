@@ -19,7 +19,7 @@ class UsuarioForm(forms.ModelForm):
         model = Usuario
         fields = '__all__'
         labels = {
-            'Estado': '',
+            
             'Ficha': '',
             'nombres_usuario': '',
             'apellidos_usuario': '',
@@ -30,9 +30,6 @@ class UsuarioForm(forms.ModelForm):
             'rol': '',
         }
         widgets = {
-            'Estado': forms.Select(attrs={
-                'class': 'shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-green-500 mb-4'
-            }),
             'Ficha': forms.Select(attrs={
                 'class': 'shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-green-500 mb-4',
                 'placeholder': 'Ficha'
@@ -71,7 +68,6 @@ class UsuarioForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['idTipoDocumento'].empty_label = "Seleccione tipo de documento"
-        self.fields['Estado'].empty_label = "Seleccione estado"
         self.fields['Ficha'].empty_label = "Seleccione una ficha"
         self.fields['rol'].empty_label = "Seleccione un rol"
 

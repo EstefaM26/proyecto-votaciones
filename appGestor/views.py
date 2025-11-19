@@ -13,7 +13,7 @@ import string ,hashlib, random, openpyxl, json, pandas as pd
 from datetime import date, timedelta,datetime
 #importaciones propias
 from .forms import FechaVotacionForm, UsuarioForm, LoginForm
-from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Estado, Ficha, Roles, Candidato, Propuesta
+from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Ficha, Roles, Candidato, Programas, Jornada, Propuesta
 
 from django.views.decorators.cache import never_cache
 from votos.utils import validar_contrasena,generar_password
@@ -68,9 +68,7 @@ def login(request):
                     messages.error(request, 'Contraseña incorrecta')
                     return render(request, "appGestor/login.html", {'form': form})
 
-                if usuario.Estado.estado and usuario.Estado.estado.lower() == 'inactivo':
-                    messages.error(request, 'Usuario inactivo')
-                    return render(request, "appGestor/login.html", {'form': form})
+                
 
                 # Guardamos datos en sesión
                 request.session['user_id'] = usuario.idUsuario
@@ -229,112 +227,97 @@ def importar_votantes(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
 
-    user_id = request.session.get('user_id')
-    nombre_usuario = request.session.get('NombreUsuario')
-
-    ultima_fecha = FechaVotacion.objects.order_by('-id').first()
-
-    tiempo_restante = None
-    votos = 0  # Inicializamos votos por si no hay fecha
-
-    if ultima_fecha and ultima_fecha.fecha_fin:
-        ahora = timezone.now().date()
-        fecha_fin = ultima_fecha.fecha_fin.date()
-        diferencia = fecha_fin - ahora
-
-        if diferencia.days >= 0:
-            tiempo_restante = f'{diferencia.days} días'
-        else:
-            horas = diferencia.seconds // 3600
-            minutos = (diferencia.seconds % 3600) // 60
-            tiempo_restante = f"{horas} horas y {minutos} minutos."
-
-        votos = Voto.objects.filter(fecha_voto__lte=ultima_fecha.fecha_fin).count()
-
-    votantes = Usuario.objects.filter(rol_id=3).count()
-    candidatos = Usuario.objects.filter(rol_id=2).count()
-
     if request.method == 'POST' and request.FILES.get('archivo'):
         archivo = request.FILES['archivo']
-        df = pd.read_excel(archivo)
+
+        # Saltar las primeras 4 filas que no son datos
+        df = pd.read_excel(archivo, skiprows=4)
+
+        print("Columnas del Excel:", df.columns.tolist())
 
         creados = 0
         existentes = 0
         errores = 0
+        saltados_no_formacion = 0
+
+        # Siempre rol votante
+        rol_votante = Roles.objects.get(nombre="votante")
+        programa_defecto = Programas.objects.first()
 
         for _, row in df.iterrows():
             try:
-                tipo_doc = TipoDocumento.objects.get(sigla=row['tipo_documento'])
-                ficha = Ficha.objects.get(numeroFicha=row['ficha'])
-                estado = Estado.objects.get(estado=row['estado'])
-                rol = Roles.objects.get(nombre=row['rol'])
+                # =============================
+                # VALIDAR ESTADO_APRENDIZ
+                # =============================
+                if pd.isna(row["ESTADO_APRENDIZ"]):
+                    saltados_no_formacion += 1
+                    continue
 
+                estado_excel = (
+                    str(row["ESTADO_APRENDIZ"])
+                    .strip()
+                    .lower()
+                    .replace("ó", "o")
+                )
+
+                # Solo los que están en formación entran
+                if "formacion" not in estado_excel:
+                    saltados_no_formacion += 1
+                    continue
+
+                
+
+                # =============================
+                # CAMPOS QUE SE USAN
+                # =============================
+                tipo_doc, _ = TipoDocumento.objects.get_or_create(
+                    sigla=row['TIPO_DOCUMENTO'],
+                    defaults={'descripcion': row['TIPO_DOCUMENTO']}
+                )
+
+                ficha, _ = Ficha.objects.get_or_create(
+                    numeroFicha=row['FICHA'],
+                    defaults={'Programa': programa_defecto}
+                )
+
+                jornada, _ = Jornada.objects.get_or_create(
+                    tipo_jornada=row['JORNADA']
+                )
+
+                apellidos = f"{row['PRIMER_APELLIDO']} {row['SEGUNDO_APELLIDO']}"
+
+                # =============================
+                # CREAR USUARIO
+                # =============================
                 usuario, creado = Usuario.objects.get_or_create(
-                    numero_documento=row['numero_documento'],
+                    numero_documento=row['NUMERO_DOCUMENTO'],
                     defaults={
-                        'nombres_usuario': row['nombres_usuario'],
-                        'apellidos_usuario': row['apellidos_usuario'],
+                        'nombres_usuario': row['NOMBRE'],
+                        'apellidos_usuario': apellidos,
                         'idTipoDocumento': tipo_doc,
-                        'email_usuario': row['email_usuario'],
-                        'numero_celular': row['numero_celular'],
                         'Ficha': ficha,
-                        'Estado': estado,
-                        'rol': rol
+                        'Jornada': jornada,
+                        'rol': rol_votante,
                     }
                 )
 
                 if creado:
-                    random_password = ''.join(random.choices(string.ascii_letters + string.digits, k=12))
-                    hashed_password = hashlib.md5(random_password.encode()).hexdigest()
-
-                    Password.objects.create(
-                        Usuario=usuario,
-                        password=hashed_password,
-                        fecha_creacion=date.today(),
-                        fecha_vencimiento=date.today() + timedelta(days=90)
-                    )
-
-                    html_content = render_to_string('correos/contrasena.html', {
-                        'nombre': usuario.nombres_usuario,
-                        'Numero de Documento': usuario.numero_documento,
-                        'Contrasena': random_password,
-                    })
-
-                    email = EmailMultiAlternatives(
-                        subject='Bienvenido al Sistema de Votaciones - Contraseña de acceso',
-                        body='Este correo requiere un visor HTML.',
-                        from_email='inventariosena01@gmail.com',  
-                        to=[usuario.email_usuario],
-                    )
-                    email.attach_alternative(html_content, "text/html")
-                    email.send()
-
-                    # ...
                     creados += 1
                 else:
                     existentes += 1
 
             except Exception as e:
-                print(f'Error importando {row.get("email_usuario", "Desconocido")}: {e}')
+                print(f"Error importando fila: {e}")
                 errores += 1
 
-        messages.success(request, f'Importación finalizada. Nuevos: {creados}, Existentes: {existentes}, Errores: {errores}')
+        messages.success(
+            request,
+            f"Importación finalizada. Nuevos: {creados}, Existentes: {existentes}, "
+            f"Saltados (no en formación): {saltados_no_formacion}, Errores: {errores}"
+        )
         return redirect('appGestor:importar_votantes')
 
-    context = {
-        'user_id': user_id,
-        'nombre_usuario': nombre_usuario,
-        'ultima_fecha': ultima_fecha,
-        'tiempo_restante': tiempo_restante,
-        'votantes': votantes,
-        'candidatos': candidatos,
-        'votos': votos,
-    }
-
-    return render(request, 'appGestor/importar_votantes.html', context)
-
-
-
+    return render(request, 'appGestor/importar_votantes.html')
 
 
 
@@ -342,6 +325,9 @@ def importar_votantes(request):
 
 def buscar_usuario(request):
     numero_documento = request.GET.get('numero_documento')
+    print("Documento recibido:", numero_documento)
+    print("Tipo:", type(numero_documento))
+
     try:
         usuario = Usuario.objects.get(numero_documento=numero_documento)
         return JsonResponse({
@@ -353,6 +339,7 @@ def buscar_usuario(request):
                 'numero_documento': usuario.numero_documento,
                 'email_usuario': usuario.email_usuario,
                 'rol_nombre': usuario.rol.nombre,
+                'ficha': usuario.Ficha.numeroFicha if usuario.Ficha else None,
             }
         })
     except Usuario.DoesNotExist:
