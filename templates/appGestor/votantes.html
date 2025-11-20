@@ -14,9 +14,7 @@
     <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
     <meta name="csrf-token" content="{{ csrf_token }}">
     
-    <script>
-        const buscarUsuarioUrl = "{% url 'appGestor:buscar_usuario' %}";
-    </script>
+
 </head>
 
 <body class="bg-gray-100 min-h-screen flex flex-col md:flex-row">
@@ -72,8 +70,8 @@
                                 <span class="font-medium">Documento:</span> {{votante.numero_documento}}
                             </p>
                             <p class="text-green-700 font-semibold mb-4">Ficha: {{ votante.Ficha.numeroFicha }}</p>
-                            <button onclick="volverCandidato({{ votante.idUsuario }})"
-                                class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2">
+                           <button type="button" onclick="volverCandidato('{{ votante.idUsuario }}')" 
+                              class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -177,9 +175,13 @@
 
 
 
+
 <script>
+  console.log("URL fetch:", "{% url 'appCandidato:volver_candidato' %}");
+
 // --- Abrir / cerrar modal ---
 function volverCandidato(idUsuario) {
+  console.log("VOLVER CANDIDATO → id:", idUsuario);
   document.getElementById("idUsuarioSeleccionado").value = idUsuario;
   abrirModal();
 }
@@ -233,29 +235,25 @@ document.getElementById("formCandidato").addEventListener("submit", (e) => {
 
   const propuesta = document.getElementById("propuesta");
   const cualidades = document.getElementById("cualidades");
-  const jornada = document.getElementById("jornada");
   const foto = document.getElementById("fotoInput");
   const video = document.getElementById("videoInput");
+  const errores = [];
 
-  let errores = [];
-
-  // Limpiar estilos previos
+  // Quitar estilos previos
   [propuesta, cualidades, foto, video].forEach(el => {
     el.classList.remove("border-red-500", "border-green-500");
   });
 
   // Validaciones
   if (propuesta.value.trim().length < 10) {
-    
+    errores.push("La propuesta debe tener mínimo 10 caracteres.");
     propuesta.classList.add("border-red-500");
   } else propuesta.classList.add("border-green-500");
 
   if (cualidades.value.trim().length < 10) {
-    
+    errores.push("Las cualidades deben tener mínimo 10 caracteres.");
     cualidades.classList.add("border-red-500");
   } else cualidades.classList.add("border-green-500");
-
-  
 
   if (!foto.files.length) {
     errores.push("Debes subir una foto del candidato.");
@@ -267,51 +265,46 @@ document.getElementById("formCandidato").addEventListener("submit", (e) => {
     video.classList.add("border-red-500");
   } else video.classList.add("border-green-500");
 
-  // Mostrar errores si hay
+  // Mostrar errores
   if (errores.length > 0) {
     Swal.fire({
       icon: "error",
       title: "Revisa el formulario",
-      html: errores.map(e => `<p class='text-left'>• ${e}</p>`).join(""),
+      html: errores.map(e => `<p>• ${e}</p>`).join(""),
     });
     return;
   }
 
-  // --- Si pasa validación ---
-  
-
-  document.getElementById("formCandidato").addEventListener("submit", (e) => {
-  e.preventDefault();
+  // 🟢 ENVÍO FINAL DEL FORMULARIO
   const formData = new FormData(e.target);
   const csrftoken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
 
   fetch("{% url 'appCandidato:volver_candidato' %}", {
     method: "POST",
     headers: { "X-CSRFToken": csrftoken },
-    body: formData
+    body: formData,
   })
   .then(res => res.json())
   .then(data => {
     if (data.ok) {
-      Swal.fire("¡Hecho!", data.msg, "success").then(() => location.reload());
+      Swal.fire("¡Candidato registrado!", data.msg, "success")
+        .then(() => location.reload());
     } else {
       Swal.fire("Error", data.msg, "error");
     }
   })
-  .catch(() => Swal.fire("Error", "No se pudo procesar la solicitud", "error"));
-});
+  .catch(() => {
+    Swal.fire("Error", "No se pudo comunicar con el servidor.", "error");
+  });
 
 });
 
 
 </script>
 
-
-
-
 <script src="{% static 'js/index.js' %}"></script>
 
 
 </body>
-
 </html>
+

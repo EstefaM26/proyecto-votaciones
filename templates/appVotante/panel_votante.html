@@ -61,7 +61,9 @@
      <!-- Tarjetas -->
       
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+
     {% for candidato in page_obj %}
+
     <div onclick="window.location.href='{% url 'appCandidato:detalles_candidato' candidato.idCandidato %}'"
 
         class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center cursor-pointer shadow-lg hover:shadow-2xl transition">
@@ -74,7 +76,7 @@
         <!-- Foto del candidato -->
         <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center bg-gray-100">
             {% if candidato.usuario.foto %} 
-              <img src="{{ candidato.usuario.foto.url }}" alt="{{ candidato.usuario.nombre }}">
+              <img src="{{ candidato.foto_url }}" alt="Foto de candidato" class="object-cover w-full h-full">
             {% else %}
               <img src="{% static 'img/default-user.png' %}">
             {% endif %}
@@ -83,29 +85,33 @@
         <!-- Información -->
         <div class="md:w-1/2 p-8 flex flex-col items-center justify-center text-center space-y-3">
 
+          <!-- Nombre del candidato -->
             <h2 class="text-2xl font-bold">
-                {{ candidato.usuario.nombre }}
+                {{ candidato.usuario.nombre_usuario }} {{ candidato.usuario.apellidos_usuario }}
             </h2>
 
+            <!-- Ficha candidato-->
             <p class="text-black-600">
                 <span class="font-semibold">Ficha:</span>
-                {{ candidato.usuario.ficha }}
+                {{ candidato.usuario.Ficha.numeroFicha }}
             </p>
 
             <!-- Propuesta resumida -->
-            {% if candidato.propuesta %}
-            <p class="text-black-500 text-sm">
-                <span class="font-semibold">Propuesta:</span>
-                {{ candidato.usuario.propuesta|truncatechars:80 }}
-            </p>
-            {% endif %}
+            {% with propuesta=candidato.propuestas.first %}
+                {% if propuesta %}
+                <p class="text-black-500 text-sm">
+                  <span class="font-semibold">Propuesta:</span>
+                  {{ propuesta.descripcion|truncatechars:80 }}
+                </p>
+                {% endif %}
+            {% endwith %}
 
             <!-- Cualidades -->
-            {% if candidato.cualidades.all %}
+            {% if candidato.cualidades.exists %}
             <p class="text-black-500 text-sm">
                 <span class="font-semibold">Cualidades:</span>
-                {% for cualidad in candidato.usuario.cualidades.all %}
-                  {{ cualidad.nombre }}{% if not forloop.last %}, {% endif %} 
+                {% for cualidad in candidato.cualidades.all %}
+                  {{ cualidad.nombre_cualidad }}{% if not forloop.last %}, {% endif %} 
                 {% endfor %}
             </p>
             {% endif %}
@@ -117,31 +123,10 @@
         </div>
 
     </div>
-    
-    
 
-
-
+    {% endfor %}
 
       
-
-      <!-- Tarjeta adicional 1 -->
-      <div onclick="window.location.href='{% url 'appCandidato:detalles_candidato' candidato.idCandidato %}'"
-        class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center">
-        <div class="absolute top-4 right-4 bg-green-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">#005</div>
-        <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center">
-          <img src="{% static 'img/laura.png' %}" alt="Foto de candidato" class="object-cover w-full h-full">
-        </div>
-        <div class="md:w-1/2 p-8 flex flex-col items-center justify-center text-center space-y-3">
-          <h2 class="text-2xl font-bold">Juan Martínez</h2>
-          <p class="text-black-200"><span class="font-semibold">Ficha:</span> 963852</p>
-          <p class="text-black-200"><span class="font-semibold">Aspirante a:</span> Representante de Convivencia</p>
-          <div class="mt-8">
-            <img src="{% static 'img/logoSena1.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
-          </div>
-        </div>
-      </div>
-      {% endfor %}
 
      
 

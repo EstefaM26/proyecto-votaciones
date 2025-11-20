@@ -1,11 +1,11 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 
-from votos.models import Usuario ,Candidato, Propuesta
+
 from django.core.paginator import Paginator
 
 from .forms import Actualizar_foto, ActualizarPropuesta
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from .decorators import role_required
 from django.utils.timezone import now
 from datetime import datetime, timedelta
@@ -13,9 +13,15 @@ from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
 
 
-from django.http import HttpResponse
 
-from django.http import HttpResponse
+from django.contrib.auth.decorators import login_required
+from django.utils import timezone
+
+from votos.models import Usuario, Roles, Cualidad, Candidato, Propuesta, Postulacion
+from django.db.models import Q
+
+
+
 
 def prueba_autenticacion(request):
     if request.user.is_authenticated:
@@ -409,35 +415,81 @@ def detalles_candidato(request, idCandidato):
     return render(request, 'detalle_candidato.html',  {'candiadto': candidato}, context)
 
 
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
 
 
-@csrf_exempt  # si usas fetch y csrf
+
+
+
+
+
 def volver_candidato(request):
-    if request.method == 'POST':
-        id_usuario = request.POST.get('idUsuario')
-        propuesta = request.POST.get('propuesta')
-        cualidades_ids = request.POST.getlist('cualidades[]')
-        foto = request.FILES.get('foto')
+    if request.method != "POST":
+        return JsonResponse({"ok": False, "msg": "Método no permitido"})
 
-        usuario = Usuario.objects.filter(idUsuario=id_usuario).first()
-        if not usuario:
-            return JsonResponse({'ok': False, 'msg': 'Usuario no encontrado'})
+    try:
+        id_usuario = request.POST.get("idUsuario")
+        propuesta_txt = request.POST.get("propuesta")
+        cualidades_txt = request.POST.get("cualidades")
+        foto = request.FILES.get("foto")
+        video = request.FILES.get("video")
 
-        # Crear o actualizar candidato
-        candidato, created = Candidato.objects.get_or_create(usuario=usuario)
-        candidato.propuesta = propuesta
-        if foto:
-            candidato.foto = foto
-        candidato.save()
+        usuario = get_object_or_404(Usuario, idUsuario=id_usuario)
 
-        # Actualizar cualidades
-        if cualidades_ids:
-            candidato.cualidades.set(Cualidad.objects.filter(id__in=cualidades_ids))
+        # VALIDACIONES
+        if not propuesta_txt or len(propuesta_txt) < 10:
+            return JsonResponse({"ok": False, "msg": "La propuesta es muy corta"})
 
-        return JsonResponse({'ok': True, 'msg': 'Candidato registrado correctamente'})
-    return JsonResponse({'ok': False, 'msg': 'Método no permitido'})
+        if not cualidades_txt or len(cualidades_txt) < 10:
+            return JsonResponse({"ok": False, "msg": "Las cualidades son muy cortas"})
+
+        if not foto:
+            return JsonResponse({"ok": False, "msg": "Debes subir una foto"})
+
+        vacante = Postulacion.objects.first()
+        if not vacante:
+            return JsonResponse({"ok": False, "msg": "No hay una postulación activa"})
+
+        # -------------------------
+        # 🔹 CREAR CANDIDATO
+        # -------------------------
+        candidato = Candidato.objects.create(
+            usuario=usuario,  # ✔ TU MODELO USA "usuario"
+            foto=foto,
+            vacante=vacante,
+            fin_postulacion=timezone.now() + timezone.timedelta(days=3)
+        )
+
+        # -------------------------
+        # 🔹 CREAR PROPUESTA
+        # -------------------------
+        Propuesta.objects.create(
+            candidato=candidato,
+            titulo="Propuesta Principal",
+            descripcion=propuesta_txt,
+            video=video
+        )
+
+        # -------------------------
+        # 🔹 AGREGAR CUALIDADES M2M
+        # -------------------------
+        cualidades_lista = [c.strip() for c in cualidades_txt.split(",")]
+
+        for nombre in cualidades_lista:
+            cualidad, created = Cualidad.objects.get_or_create(nombre_cualidad=nombre)
+            candidato.cualidades.add(cualidad)
+
+        # -------------------------
+        # 🔹 CAMBIAR ROL DEL USUARIO
+        # -------------------------
+        rol_candidato = Roles.objects.get(nombre="candidato")
+        usuario.rol = rol_candidato
+        usuario.save()
+
+        return JsonResponse({"ok": True, "msg": "Candidato registrado exitosamente"})
+
+    except Exception as e:
+        print("ERROR BACKEND:", e)
+        return JsonResponse({"ok": False, "msg": "Error en el servidor"})
 
 
 
