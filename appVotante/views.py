@@ -19,16 +19,15 @@ from uuid import UUID
 
 # Vista principal del votante: lista de candidatos con búsqueda y paginación
 def login_votante(request):
-    # 🔒 Si ya hay sesión de votante o gestor, redirigir según el caso
+    # Si ya inició sesión como votante
     if request.session.get('votante_id'):
         return redirect('appVotante:panel_votante')
 
+    # Si es gestor, redirigir
     if request.session.get('user_id'):
-        rol = request.session.get('rol')
-        if rol == 'gestor':
+        if request.session.get('rol') == 'gestor':
             return redirect('appGestor:gestor')
-        else:
-            return redirect('inicio')
+        return redirect('inicio')
         
     if request.method == 'POST':
         form = LoginVotanteForm(request.POST)
@@ -36,9 +35,11 @@ def login_votante(request):
             tipo_doc = form.cleaned_data['tipo_documento']
             numero_doc = form.cleaned_data['numero_documento']
 
-            # Verificar si el usuario existe
             try:
-                usuario = Usuario.objects.get(idTipoDocumento__sigla=tipo_doc, numero_documento=numero_doc)
+                usuario = Usuario.objects.get(
+                    idTipoDocumento__sigla=tipo_doc,
+                    numero_documento=numero_doc
+                )
             except Usuario.DoesNotExist:
                 return JsonResponse({'status': 'no_encontrado'})
 
@@ -46,9 +47,11 @@ def login_votante(request):
             if Voto.objects.filter(votante=usuario).exists():
                 return JsonResponse({'status': 'ya_voto'})
 
-            # Si no ha votado, guardamos el usuario en sesión para enviar correo
-            request.session['votante_id'] = usuario.idUsuario
-            return JsonResponse({'status': 'ingresar_correo', 'nombre': usuario.nombres_usuario})
+            return JsonResponse({
+                'status': 'ingresar_correo',
+                'nombre': usuario.nombres_usuario,
+                'id': usuario.idUsuario
+            })
 
     else:
         form = LoginVotanteForm()
@@ -56,25 +59,20 @@ def login_votante(request):
     return render(request, 'AppVotante/loginV.html', {'form': form})
 
 def generar_token(usuario):
-    """Genera un token único con expiración de 3 días e invalida los anteriores."""
-
-    # 🔒 1. Eliminar tokens antiguos o aún no usados de este usuario
     TokenVotante.objects.filter(usuario=usuario).delete()
 
-    # 🔑 2. Crear un nuevo token
     nuevo_token = TokenVotante.objects.create(
         usuario=usuario,
-        token=str(uuid.uuid4()),  # genera un UUID aleatorio único
+        token=str(uuid.uuid4()),
         expiracion=timezone.now() + timedelta(minutes=20)
     )
 
-    # ✅ 3. Retornar el valor del token
     return nuevo_token.token
 
 def enviar_token_correo(request):
     if request.method == 'POST':
         correo = request.POST.get('correo')
-        votante_id = request.session.get('votante_id')
+        votante_id = request.POST.get('votante_id')
 
         if not votante_id:
             return JsonResponse({'status': 'sesion_perdida'})
@@ -84,18 +82,12 @@ def enviar_token_correo(request):
         except Usuario.DoesNotExist:
             return JsonResponse({'status': 'no_encontrado'})
 
-        # Generar token
         token = generar_token(usuario)
-
-        # Crear el link del correo
         link = f"http://127.0.0.1:8000/votante/validar-token/?token={token}"
 
-
-
-        # Enviar correo
         send_mail(
             'Tu enlace de votación',
-            f'Hola {usuario.nombres_usuario}, haz clic en este enlace para votar: {link}',
+            f'Hola {usuario.nombres_usuario}, haz clic para votar: {link}',
             'no-reply@sistema-electoral.com',
             [correo],
             fail_silently=False,
@@ -110,38 +102,37 @@ def enviar_token_correo(request):
 def validar_token(request):
     token_str = request.GET.get('token')
 
-    # 1. Si no viene token
     if not token_str:
         return render(request, 'appVotante/token_invalido.html',
                       {'motivo': 'Falta el token'})
 
-    # 2. Validar que sea un UUID válido
+    # Validar formato UUID
     try:
         UUID(token_str)
     except:
         return render(request, 'appVotante/token_invalido.html',
                       {'motivo': 'Token no tiene un formato válido'})
 
-    # 3. Buscarlo en la BD
+    # Buscar token real
     try:
         token_obj = TokenVotante.objects.get(token=token_str)
     except TokenVotante.DoesNotExist:
         return render(request, 'appVotante/token_invalido.html',
                       {'motivo': 'Token no encontrado'})
 
-    # 4. Verificar expiración
+    # Expiración
     if token_obj.expiracion < timezone.now():
         token_obj.delete()
         return render(request, 'appVotante/token_invalido.html',
                       {'motivo': 'El token ha expirado'})
 
-    # 5. Verificar si ya votó
+    # Ya votó?
     if Voto.objects.filter(votante=token_obj.usuario).exists():
         token_obj.delete()
         return render(request, 'appVotante/token_invalido.html',
                       {'motivo': 'Ya realizaste tu voto'})
 
-    # 6. Guardar votante en sesión
+    # AHORA sí se crea la sesión
     request.session['votante_id'] = token_obj.usuario.idUsuario
 
     return redirect('appVotante:panel_votante')
@@ -173,7 +164,7 @@ def votante_view(request):
         'query': query
     })
 
-
+@role_required(['votante'])
 def panel_votante(request):
     candidatos = (
         Candidato.objects
