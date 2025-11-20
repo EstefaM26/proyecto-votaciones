@@ -8,7 +8,6 @@ urlpatterns = [
      path('logout/', views.logout_view, name='logout'),
      path('gestor/', views.gestor, name='gestor'),
      path('importar-votantes/', views.importar_votantes, name='importar_votantes'),
-     path('buscar_usuario/', views.buscar_usuario, name='buscar_usuario'),
      path('votantes/', views.votante, name='votantes'),
      path('admins/', views.admins, name='admins'),
      path('candidatos/', views.candidatos, name='candidatos'),

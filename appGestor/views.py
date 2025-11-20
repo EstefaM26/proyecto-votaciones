@@ -2,7 +2,7 @@ from django.db.models import Q
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.http import JsonResponse
-from django.core.mail import send_mail ,EmailMultiAlternatives ,send_mass_mail
+from django.core.mail import EmailMultiAlternatives 
 from django.template.loader import render_to_string
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib import messages
@@ -13,7 +13,7 @@ import string ,hashlib, random, openpyxl, json, pandas as pd
 from datetime import date, timedelta,datetime
 #importaciones propias
 from .forms import FechaVotacionForm, UsuarioForm, LoginForm
-from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Ficha, Roles, Candidato, Programas, Jornada, Propuesta
+from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Ficha, Roles, Programas, Jornada, Propuesta
 
 from django.views.decorators.cache import never_cache
 from votos.utils import validar_contrasena,generar_password
@@ -36,8 +36,6 @@ def login(request):
         rol = request.session.get('rol')
         if rol == 'bienestar':
             return redirect('appGestor:gestor')
-        elif rol == 'candidato':
-            return redirect('appCandidato:candidato')
         else:
             return redirect('inicio')
 
@@ -323,28 +321,6 @@ def importar_votantes(request):
 
 
 
-def buscar_usuario(request):
-    numero_documento = request.GET.get('numero_documento')
-    print("Documento recibido:", numero_documento)
-    print("Tipo:", type(numero_documento))
-
-    try:
-        usuario = Usuario.objects.get(numero_documento=numero_documento)
-        return JsonResponse({
-            'success': True,
-            'usuario': {
-                'id': usuario.idUsuario,
-                'nombres_usuario': usuario.nombres_usuario,
-                'apellidos_usuario': usuario.apellidos_usuario,
-                'numero_documento': usuario.numero_documento,
-                'email_usuario': usuario.email_usuario,
-                'rol_nombre': usuario.rol.nombre,
-                'ficha': usuario.Ficha.numeroFicha if usuario.Ficha else None,
-            }
-        })
-    except Usuario.DoesNotExist:
-        return JsonResponse({'success': False})
-    
 
 def votante(request):
     if not request.session.get('is_authenticated'):
@@ -360,7 +336,10 @@ def votante(request):
 
     if query:
         votantes_lista = votantes_lista.filter(
-            Q(nombres_usuario__icontains=query) | Q(numero_documento__icontains=query)
+            Q(nombres_usuario__icontains=query) |
+            Q(apellidos_usuario__icontains=query) |
+            Q(numero_documento__icontains=query) |
+            Q(Ficha__numeroFicha__icontains=query)
         )
 
     votantes_lista = votantes_lista.order_by('idUsuario')

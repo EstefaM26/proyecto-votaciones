@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SENA Electoral{% endblock %}</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
+    <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
+
+    {% block head %}{% endblock %}
+</head>
+
+<body class="bg-gray-50 font-sans">
+
+    <!-- NAVBAR GLOBAL -->
+    {% include "components/header.html" %}
+
+    <!-- CONTENIDO DINÁMICO -->
+    <main class="pt-20">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- FOOTER GLOBAL -->
+    {% include "components/footer.html" %}
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

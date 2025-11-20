@@ -13,7 +13,7 @@ from django.core.mail import send_mail
 from datetime import timedelta
 from django.shortcuts import render, get_object_or_404
 from votos.models import Candidato
-
+from uuid import UUID
 
 
 
@@ -110,32 +110,40 @@ def enviar_token_correo(request):
 def validar_token(request):
     token_str = request.GET.get('token')
 
-    # 🧩 1. Validar si el token viene en la URL
+    # 1. Si no viene token
     if not token_str:
-        return render(request, 'appVotante/token_invalido.html', {'motivo': 'Falta el token'})
+        return render(request, 'appVotante/token_invalido.html',
+                      {'motivo': 'Falta el token'})
 
+    # 2. Validar que sea un UUID válido
+    try:
+        UUID(token_str)
+    except:
+        return render(request, 'appVotante/token_invalido.html',
+                      {'motivo': 'Token no tiene un formato válido'})
+
+    # 3. Buscarlo en la BD
     try:
         token_obj = TokenVotante.objects.get(token=token_str)
     except TokenVotante.DoesNotExist:
-        return render(request, 'appVotante/token_invalido.html', {'motivo': 'Token no encontrado'})
+        return render(request, 'appVotante/token_invalido.html',
+                      {'motivo': 'Token no encontrado'})
 
-    # ⏰ 2. Verificar si el token expiró
+    # 4. Verificar expiración
     if token_obj.expiracion < timezone.now():
-        token_obj.delete()  # Limpia tokens viejos
-        return render(request, 'appVotante/token_invalido.html', {'motivo': 'El token ha expirado'})
-
-    if Voto.objects.filter(votante=token_obj.usuario).exists():
-        # Opcional: eliminar token para que no vuelva a usarlo
         token_obj.delete()
-        return render(request, 'appVotante/token_invalido.html', {'motivo': 'Ya realizaste tu voto, no puedes volver a ingresar.'})
-    
-    # 💾 3. Guardar sesión del votante
+        return render(request, 'appVotante/token_invalido.html',
+                      {'motivo': 'El token ha expirado'})
+
+    # 5. Verificar si ya votó
+    if Voto.objects.filter(votante=token_obj.usuario).exists():
+        token_obj.delete()
+        return render(request, 'appVotante/token_invalido.html',
+                      {'motivo': 'Ya realizaste tu voto'})
+
+    # 6. Guardar votante en sesión
     request.session['votante_id'] = token_obj.usuario.idUsuario
 
-    # 🔐 4. (Opcional) Si quieres que el token solo se use una vez, descomenta esta línea:
-    # token_obj.delete()
-
-    # 🚀 5. Redirigir al panel del votante
     return redirect('appVotante:panel_votante')
 
 @role_required(['votante'])
