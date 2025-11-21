@@ -18,9 +18,9 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'MEDIA_ROOT' 'media')
 SECRET_KEY = 'django-insecure-qm$9bssxbw#adb+qp_(jr2)5ful$xc(wpop&dioi=t2n0!!gg2'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -127,10 +127,16 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-MEDIA_URL = '/MEDIA_ROOT/'
-MEDIA_ROOT = BASE_DIR / 'MEDIA_ROOT'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+
+'''STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')'''
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
