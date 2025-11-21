@@ -102,8 +102,36 @@
             <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in">
                 Conoce a {{candidato.usuario.nombres_usuario}}
             </h2>
+
+            {% for propuesta in candidato.propuestas.all %}
+                <div>
+                    {% if propuesta.video %}
+                    <div class="video-container mb-6">
+
+                        {# Si es YouTube #}
+                        {% if 'youtube.com' in propuesta.video.url or 'youtu.be' in propuesta.video.url %}
+                            <iframe src="{{ propuesta.video.url }}" frameborder="0" allowfullscreen></iframe>
+
+                        {# Si es un archivo subido (mp4) #}
+                        {% else %}
+                            <video controls class="w-full">
+                                <source src="{{ propuesta.video.url }}" type="video/mp4">
+                                Tu navegador no soporta el elemento video.
+                            </video>
+                        {% endif %}
+
+                    </div>
+
+                    {% else %}
+
+                    <p>{{ propuesta.descripcion }}</p>
+
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </section>
             
-            <div class="max-w-4xl mx-auto">
+            <!--<div class="max-w-4xl mx-auto">
                 <div class="bg-gradient-to-br from-green-50 to-blue-50 rounded-2xl p-8 md:p-12 mb-12 fade-in">
                     <h3 class="text-2xl font-semibold mb-6 text-gray-800">
                         ¡Hola, soy {{candidato.usuario.nombres_usuario}}!
@@ -121,14 +149,23 @@
                     <p class="text-lg text-gray-700 leading-relaxed">
                         Mi compromiso es trabajar por una institución más inclusiva, participativa y orientada al desarrollo integral de todos los estudiantes.
                     </p>
-                </div>
+                </div>-->
+
                 
+                
+                
+
+    <section>
+                <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in mt-10">
+                    Mis Cualidades
+                </h2>
+
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 fade-in">
                     {% for cualidad in cualidades %}
                     <div class="bg-white rounded-xl p-6 shadow-lg card-hover border border-gray-100">
                         <div class="text-4xl mb-4">{{ cualidad.emoji }}</div>
                         <h4 class="text-xl font-semibold mb-3 text-gray-800">{{ cualidad.nombre_cualidad }}</h4>
-                        <p class="text-gray-600">{{ cualidad.descripcion|default:cualidad.nombre_cualidad }}</p>
+                        
                     </div>
                     {% empty %}
                     <div class="bg-white rounded-xl p-6 shadow-lg card-hover border border-gray-100">
@@ -153,7 +190,7 @@
     </section>
 
     
-    <section id="proposals" class="py-20 bg-gray-50">
+    <section id="proposals" class="py-20 bg-gray-50 mt-10">
         <div class="container mx-auto px-4">
             <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in">
                 Mis Propuestas
@@ -168,13 +205,7 @@
                             <h3 class="text-xl font-semibold mb-3 text-gray-800">{{ propuesta.titulo }}</h3>
                             <p class="text-gray-600 mb-4">{{ propuesta.descripcion }}</p>
                             
-                            {% if propuesta.video_url %}
-                            <button onclick="openProposalModal('{{ propuesta.id }}')" 
-                                    class="w-full bg-gradient-to-r from-green-600 to-blue-600 text-white py-2 px-4 rounded-lg hover:shadow-lg transition-all mb-2">
-                                <i class="fas fa-play mr-2"></i>
-                                Ver Video Explicativo
-                            </button>
-                            {% endif %}
+                           
                             
                             {% if propuesta.descripcion_completa %}
                             <button onclick="openProposalDetails('{{ propuesta.id }}')" 
@@ -318,13 +349,13 @@
             if (proposalId == '{{ propuesta.id }}') {
                 modalTitle.textContent = '{{ propuesta.titulo }}';
                 modalContent.innerHTML = `
-                    {% if propuesta.video_url %}
+                    {% if propuesta.video %}
                     <div class="video-container mb-6">
-                        {% if 'youtube.com' in propuesta.video_url or 'youtu.be' in propuesta.video_url %}
-                            <iframe src="{{ propuesta.video_url }}" frameborder="0" allowfullscreen></iframe>
+                        {% if 'youtube.com' in propuesta.video or 'youtu.be' in propuesta.video %}
+                            <iframe src="{{ propuesta.video }}" frameborder="0" allowfullscreen></iframe>
                         {% else %}
                             <video controls class="w-full">
-                                <source src="{{ propuesta.video_url }}" type="video/mp4">
+                                <source src="{{ propuesta.video.url }}" type="video/mp4">
                                 Tu navegador no soporta el elemento video.
                             </video>
                         {% endif %}

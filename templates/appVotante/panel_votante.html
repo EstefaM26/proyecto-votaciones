@@ -87,7 +87,7 @@
 
           <!-- Nombre del candidato -->
             <h2 class="text-2xl font-bold">
-                {{ candidato.usuario.nombre_usuario }} {{ candidato.usuario.apellidos_usuario }}
+                {{ candidato.usuario.nombres_usuario }} {{ candidato.usuario.apellidos_usuario }}
             </h2>
 
             <!-- Ficha candidato-->
@@ -96,25 +96,7 @@
                 {{ candidato.usuario.Ficha.numeroFicha }}
             </p>
 
-            <!-- Propuesta resumida -->
-            {% with propuesta=candidato.propuestas.first %}
-                {% if propuesta %}
-                <p class="text-black-500 text-sm">
-                  <span class="font-semibold">Propuesta:</span>
-                  {{ propuesta.descripcion|truncatechars:80 }}
-                </p>
-                {% endif %}
-            {% endwith %}
-
-            <!-- Cualidades -->
-            {% if candidato.cualidades.exists %}
-            <p class="text-black-500 text-sm">
-                <span class="font-semibold">Cualidades:</span>
-                {% for cualidad in candidato.cualidades.all %}
-                  {{ cualidad.nombre_cualidad }}{% if not forloop.last %}, {% endif %} 
-                {% endfor %}
-            </p>
-            {% endif %}
+          
 
             <!-- Logo SENA -->
             <div class="mt-8">

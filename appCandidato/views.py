@@ -9,8 +9,8 @@ from django.http import JsonResponse, HttpResponse
 from .decorators import role_required
 from django.utils.timezone import now
 from datetime import datetime, timedelta
-from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
+from django.shortcuts import  get_object_or_404
 
 
 
@@ -372,7 +372,7 @@ def actualizar_perfil(request):
 
 
 # appCandidato/views.py
-from django.shortcuts import render, redirect
+
 
 
 import random
@@ -380,7 +380,7 @@ import random
 emojis = ['😃','💪','🔥','🌟']  # ejemplo
 
 # appCandidato/views.py
-from django.shortcuts import render, get_object_or_404
+
 
 
 def detalles_candidato(request, idCandidato):
@@ -412,7 +412,7 @@ def detalles_candidato(request, idCandidato):
         'video': video,
     }
 
-    return render(request, 'detalle_candidato.html',  {'candiadto': candidato}, context)
+    return render(request, 'detalle_candidato.html',   context)
 
 
 
