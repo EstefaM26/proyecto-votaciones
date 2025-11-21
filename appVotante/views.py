@@ -139,6 +139,8 @@ def validar_token(request):
 
 @role_required(['votante'])
 def votante_view(request):
+    votante_id = request.session.get('votante_id')
+    usuario = Usuario.objects.get(idUsuario=votante_id)
     query = request.GET.get('q', '')
 
     # Trae todos los candidatos y sus relaciones, sin filtrar por foto/propuesta
@@ -161,7 +163,8 @@ def votante_view(request):
 
     return render(request, 'appVotante/panel_votante.html', {
         'page_obj': page_obj,
-        'query': query
+        'query': query,
+        'nombre_usuario': usuario.nombres_usuario
     })
 
 @role_required(['votante'])

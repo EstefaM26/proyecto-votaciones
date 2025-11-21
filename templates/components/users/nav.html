@@ -11,40 +11,21 @@
             <p class="text-sm text-gray-600">SISTEMA ELECTORAL SENA</p>
         </div>
         
-        <div class="d-flex align-items-center justify-content-center gap-3">
-            <p class="mb-0 fs-5 me-4">Hola, {{ nombre_usuario }}</p>
+        <div class="justify-content-center">
+            <p class="mb-0 fs-5 me-4 text-black">Hola, {{ nombre_usuario }}</p>
         </div>
-       
+
         
-        <button class="btn btn-success rounded-circle d-flex align-items-center justify-content-center" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">
-            <i class="fa-solid fa-user fa-2x"></i>
-        </button>
 
-        <div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="offcanvasRight"aria-labelledby="offcanvasRightLabel">
-            <div class="offcanvas-header">
-                <h5 id="offcanvasRightLabel" class="mx-auto text-lg font-bold">Bienvenido</h5>
-                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-            </div>
-            <div class="offcanvas-body flex flex-col items-center text-center">
-                <!-- Imagen de usuario en círculo -->
-                <div class="mb-3">
-                    <img class="rounded-full border-2 border-gray-300 shadow-md" src="{{ foto_perfil }}" alt="Usuario" width="100" height="100">
-                </div>
-
-                <!-- Nombre de usuario -->
-                <h6 class="font-semibold text-gray-800 mb-2">{{ nombre_usuario }}</h6>
-                
-                <!-- Botón de cerrar sesión -->
-                {% if request.session.is_authenticated %}
-                <a href="#" class="btn btn-danger mt-2 flex items-center space-x-2">
+        {% if request.session.votante_id or request.session.user_id %}
+                <a href="{% url 'appGestor:logout' %}" class="text-danger text-decoration-none d-flex align-items-center gap-2">
                     <i class="fas fa-sign-out-alt"></i>
                     <span>Cerrar sesión</span>
                 </a>
-                {% endif %}
-            </div>
-        </div>
-
-    </div>
+        {% endif %}
+       
+        
+        
 
     <style>
 .custom-offcanvas {

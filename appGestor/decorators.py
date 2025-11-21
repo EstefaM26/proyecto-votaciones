@@ -6,6 +6,6 @@ def role_required(allowed_roles):
             rol = request.session.get('rol')
             if rol in allowed_roles:
                 return view_func(request, *args, **kwargs)
-            return redirect('login')  # Si no tiene permisos, va a login
+            return redirect('appGestor:login_admin')  # Si no tiene permisos, va a login
         return _wrapped_view
     return decorator
