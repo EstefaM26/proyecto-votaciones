@@ -98,20 +98,9 @@ function nuevoVotante() {
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-function enviarMensajeMasivo() {
-    document.getElementById("btnEnviarMensaje").addEventListener("click", function () {
-        const url = this.dataset.url;
+function enviarMensajeMasivo(event) {
+   // document.getElementById("btnEnviarMensaje").addEventListener("click", function () {
+        const url = event.currentTarget.dataset.url;
 
         Swal.fire({
             title: 'Escribe el mensaje a enviar',
@@ -185,8 +174,8 @@ function enviarMensajeMasivo() {
                 });
             }
         });
-    });
-}
+    }
+
 
 document.addEventListener("DOMContentLoaded", function () {
     enviarMensajeMasivo();
