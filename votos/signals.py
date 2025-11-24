@@ -23,13 +23,12 @@ def insertar_datos_iniciales(sender, **kwargs):
     for r in ['bienestar', 'candidato', 'votante']:
         Roles.objects.get_or_create(nombre=r)
 
-    # Estados
-    
-
     # Tipos de documento
-    tipos = [('CC', 'Cédula de Ciudadanía'),
-             ('TI', 'Tarjeta de Identidad'),
-             ('PP', 'Pasaporte')]
+    tipos = [
+        ('CC', 'Cédula de Ciudadanía'),
+        ('TI', 'Tarjeta de Identidad'),
+        ('PP', 'Pasaporte')
+    ]
     for sigla, desc in tipos:
         TipoDocumento.objects.get_or_create(sigla=sigla, descripcion=desc)
 
@@ -37,7 +36,7 @@ def insertar_datos_iniciales(sender, **kwargs):
     programa, _ = Programas.objects.get_or_create(nombre='Programación')
     Ficha.objects.get_or_create(Programa=programa, numeroFicha=123456)
 
-    # Usuario gestor de ejemplo
+    # Usuario de ejemplo
     rol_bienestar = Roles.objects.get(nombre='bienestar')
     tipo_doc_cc = TipoDocumento.objects.get(sigla='CC')
 
@@ -47,7 +46,6 @@ def insertar_datos_iniciales(sender, **kwargs):
         idTipoDocumento=tipo_doc_cc,
         numero_documento=12345678,
         email_usuario='juan@example.com',
-        
         rol=rol_bienestar,
     )
 
@@ -55,8 +53,19 @@ def insertar_datos_iniciales(sender, **kwargs):
     password_md5 = hashlib.md5(password.encode('utf-8')).hexdigest()
     Password.objects.update_or_create(
         Usuario=usuario,
-        defaults={'password': password_md5, 'fecha_vencimiento': datetime.now() + timedelta(days=90)}
+        defaults={
+            'password': password_md5,
+            'fecha_vencimiento': datetime.now() + timedelta(days=90)
+        }
     )
+
+    # 🚀🚀🚀 **CREAR LA POSTULACIÓN REPRESENTANTE AUTOMÁTICAMENTE**
+    postulacion, creada = Postulacion.objects.get_or_create(
+        nombre_postulacion="Representante"
+    )
+
+    if creada:
+        print("🗳️ Postulación 'Representante' creada.")
 
     print("✅ Datos iniciales cargados correctamente.\n")
 
