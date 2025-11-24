@@ -98,29 +98,31 @@ class FechaVotacion(models.Model):
 
 
 # cualidades de los candidatos
-class Cualidad(models.Model):
-    idCualidad = models.AutoField(primary_key=True)
-    nombre_cualidad = models.CharField(max_length=50, null=False, unique=True)
-
-    def __str__(self):
-        return self.nombre_cualidad    
+ 
 
 
 
 # cada candidato tiene un usuario, una foto, una vacante, un estado y cuatro cualidades
 
 
+
+
 class Candidato(models.Model):
     idCandidato = models.AutoField(primary_key=True)
-    # 🔹 Ahora puede ser null porque el voto en blanco no tiene usuario real
+
     usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, null=True, blank=True)
     fecha_postulacion = models.DateTimeField(auto_now_add=True)
     fin_postulacion = models.DateTimeField()
     foto = models.FileField(upload_to='fotos_candidatos/', null=True, blank=True)
     vacante = models.ForeignKey(Postulacion, on_delete=models.CASCADE, null=True, blank=True)
-    cualidades = models.ManyToManyField('Cualidad', related_name='candidatos', blank=True)
 
-    # ⚪ Campo nuevo: marca si es un "Voto en Blanco"
+    # 🔥 Nuevo: cualidades como array JSON
+    cualidades = models.JSONField(default=list, blank=True)
+
+    # 🔥 Nuevo: propuestas como lista de objetos
+    propuestas = models.JSONField(default=list, blank=True)
+
+    # Para voto en blanco
     es_blanco = models.BooleanField(default=False)
 
     @property
@@ -137,15 +139,9 @@ class Candidato(models.Model):
 
 
 
-# propuestas de los candidatos
-class Propuesta(models.Model):
-    candidato = models.ForeignKey('Candidato', on_delete=models.CASCADE, related_name='propuestas')
-    titulo = models.CharField(max_length=50, null=False)
-    descripcion = models.TextField(max_length=400, null=False)
-    video = models.FileField(upload_to='videos_propuestas/', null=True, blank=True)
 
-    def __str__(self):
-        return self.titulo
+# propuestas de los candidatos
+
 
 # votos realizados por los votantes
 class Voto(models.Model):

@@ -13,7 +13,7 @@ import string ,hashlib, random, openpyxl, json, pandas as pd
 from datetime import date, timedelta,datetime
 #importaciones propias
 from .forms import FechaVotacionForm, UsuarioForm, LoginForm
-from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Ficha, Roles, Programas, Jornada, Propuesta
+from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Ficha, Roles, Programas, Jornada
 
 from django.views.decorators.cache import never_cache
 from votos.utils import validar_contrasena,generar_password

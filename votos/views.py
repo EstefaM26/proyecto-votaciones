@@ -6,7 +6,7 @@ from .utils import validar_contrasena
 import random
 from datetime import datetime,timedelta
 from django.utils import timezone
-from votos.models import Usuario, Candidato, Propuesta, FechaVotacion
+from votos.models import  Candidato, FechaVotacion
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import render, redirect

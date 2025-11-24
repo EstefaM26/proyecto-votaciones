@@ -4,7 +4,7 @@ from django.contrib import messages
 
 from django.core.paginator import Paginator
 
-from .forms import Actualizar_foto, ActualizarPropuesta
+
 from django.http import JsonResponse, HttpResponse
 from .decorators import role_required
 from django.utils.timezone import now
@@ -17,7 +17,7 @@ from django.shortcuts import  get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 
-from votos.models import Usuario, Roles, Cualidad, Candidato, Propuesta, Postulacion
+from votos.models import Usuario, Roles, Candidato, Postulacion
 from django.db.models import Q
 
 

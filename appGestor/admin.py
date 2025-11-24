@@ -10,11 +10,11 @@ from votos.models import (
     TipoDocumento,
     Usuario,
     Password,
-    Propuesta,
+    
     Voto,
     FechaVotacion,
     Postulacion,
-    Cualidad
+   
 )
 
 # Importar modelos de appCandidato
@@ -31,11 +31,10 @@ admin.site.register(Ficha)
 admin.site.register(TipoDocumento)
 admin.site.register(Usuario)
 admin.site.register(Password)
-admin.site.register(Propuesta)
 admin.site.register(Voto)
 admin.site.register(FechaVotacion)
 admin.site.register(Postulacion)
-admin.site.register(Cualidad)
+
 
 # Modelos de appCandidato
 
