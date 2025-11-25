@@ -23,6 +23,7 @@ from django.db.models import Q
 
 
 
+"""
 def prueba_autenticacion(request):
     if request.user.is_authenticated:
         return HttpResponse(f"Estás autenticado como {request.user.username}")
@@ -30,7 +31,7 @@ def prueba_autenticacion(request):
         return HttpResponse("NO estás autenticado")
 
 
-# Create your views here.
+
 
 @role_required(['candidato'])
 def candidato(request):
@@ -162,7 +163,7 @@ def no_autorizado(request):
 
 @role_required(['candidato'])
 def mis_propuestas(request):
-    """Vista para listar todas las propuestas del candidato"""
+ 
     if not request.session.get('is_authenticated'):
         return redirect(login)
     
@@ -190,7 +191,7 @@ def mis_propuestas(request):
 
 @role_required(['candidato'])
 def crear_propuesta(request):
-    """Vista para crear una nueva propuesta"""
+    
     if not request.session.get('is_authenticated'):
         return redirect(login)
     
@@ -228,7 +229,6 @@ def crear_propuesta(request):
 
 @role_required(['candidato'])
 def editar_propuesta(request, id_propuesta):
-    """Vista para editar una propuesta existente"""
     if not request.session.get('is_authenticated'):
         return redirect(login)
     
@@ -266,7 +266,7 @@ def editar_propuesta(request, id_propuesta):
 
 @role_required(['candidato'])
 def eliminar_propuesta(request, id_propuesta):
-    """Vista para eliminar una propuesta"""
+    
     if not request.session.get('is_authenticated'):
         return redirect(login)
     
@@ -282,8 +282,6 @@ def eliminar_propuesta(request, id_propuesta):
         messages.error(request, 'Propuesta no encontrada.')
     
     return redirect('appCandidato:mis_propuestas')
-
-
 def validar_mi_informacion(request):
     user_id = request.session.get('user_id')
     if not user_id:
@@ -371,7 +369,7 @@ def actualizar_perfil(request):
     return render(request, 'appCandidato/actualizar_perfil.html', context)
 
 
-# appCandidato/views.py
+
 
 
 
@@ -379,7 +377,6 @@ import random
 
 emojis = ['😃','💪','🔥','🌟']  # ejemplo
 
-# appCandidato/views.py
 
 
 
@@ -413,7 +410,7 @@ def detalles_candidato(request, idCandidato):
     }
 
     return render(request, 'detalle_candidato.html',   context)
-
+ """
 
 
 
