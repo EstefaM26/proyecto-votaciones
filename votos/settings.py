@@ -18,7 +18,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'MEDIA_ROOT' 'media')
 SECRET_KEY = 'django-insecure-qm$9bssxbw#adb+qp_(jr2)5ful$xc(wpop&dioi=t2n0!!gg2'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 

@@ -1,4 +1,3 @@
-
 function fechaVotacion() {
     const formHtml = document.getElementById("form-fecha-votacion-template").innerHTML;
 
@@ -6,9 +5,15 @@ function fechaVotacion() {
         title: 'Configurar Fecha de Votación',
         html: formHtml,
         showCancelButton: true,
-        focusConfirm: false,
         confirmButtonText: 'Guardar',
         cancelButtonText: 'Cancelar',
+        didOpen: () => {
+            document.querySelectorAll("#form-fecha-swal input").forEach(input => {
+                input.classList.add(
+                    "border","border-gray-300","rounded","px-3","py-2","w-full","mt-1"
+                );
+            });
+        },
         preConfirm: () => {
             const form = document.getElementById("form-fecha-swal");
             const formData = new FormData(form);
@@ -20,17 +25,19 @@ function fechaVotacion() {
                     'X-CSRFToken': formData.get('csrfmiddlewaretoken')
                 }
             }).then(response => response.json())
-                .then(data => {
-                    if (!data.success) throw new Error(data.error || "Error al guardara");
-                       
-                }).then(() => {
-                    Swal.fire("Guardado", "El votante ha sido añadido.", "success").then(() => location.reload());
-                }).catch(error => {
-                    Swal.fire("Error", error.message, "error");
-                });
+            .then(data => {
+                if (!data.success) throw new Error(data.error || "Error al guardar");
+            }).then(() => {
+                Swal.fire("Guardado", "La fecha fue configurada.", "success")
+                    .then(() => location.reload());
+            }).catch(error => {
+                Swal.fire("Error", error.message, "error");
+            });
         }
     });
 }
+
+
 
 function nuevoVotante() {
     console.log('Abriendo modal de nuevo votante');
@@ -120,6 +127,14 @@ function enviarMensajeMasivo() {
             showCancelButton: true,
             confirmButtonText: 'Enviar',
             cancelButtonText: 'Cancelar',
+            customClass: {
+                popup: 'bg-white dark:bg-gray-800 rounded-xl shadow-2xl',
+                title: 'text-2xl font-bold text-gray-800 dark:text-white',
+                htmlContainer: 'text-gray-600 dark:text-gray-300',
+                confirmButton: 'bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg transition-colors',
+                cancelButton: 'bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-6 rounded-lg transition-colors ml-2',
+                input: 'mt-4 p-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent'
+            },
             preConfirm: (mensaje) => {
                 if (!mensaje) {
                     Swal.showValidationMessage('Debes escribir un mensaje');
@@ -128,14 +143,18 @@ function enviarMensajeMasivo() {
             }
         }).then((result) => {
             if (result.isConfirmed) {
-
                 // Mostrar mensaje de espera
                 Swal.fire({
                     title: 'Enviando mensajes...',
                     html: 'Por favor espera mientras se envían los correos',
                     allowOutsideClick: false,
+                    customClass: {
+                        popup: 'bg-white dark:bg-gray-800 rounded-xl shadow-2xl',
+                        title: 'text-2xl font-bold text-gray-800 dark:text-white',
+                        htmlContainer: 'text-gray-600 dark:text-gray-300'
+                    },
                     didOpen: () => {
-                        Swal.showLoading(); //  spinner
+                        Swal.showLoading();
                     }
                 });
 
@@ -155,39 +174,40 @@ function enviarMensajeMasivo() {
                     Swal.close(); // Cierra "enviando"
 
                     if (data.ok) {
-                        let detalleFallidos = "";
-                        if (data.fallidos.length > 0) {
-                            detalleFallidos = `
-                                <br><strong>Correos fallidos:</strong><ul style="text-align:left;">
-                                    ${data.fallidos.map(f => `<li>${f.correo}</li>`).join('')}
-                                </ul>
-                            `;
-                        }
-
+                        // Mostrar resultado exitoso
                         Swal.fire({
+                            title: '¡Éxito!',
+                            html: `Mensajes enviados correctamente<br><br>
+                                  <strong>Total:</strong> ${data.total}<br>
+                                  <strong>Enviados:</strong> ${data.enviados}<br>
+                                  <strong>Fallidos:</strong> ${data.fallidos}`,
                             icon: 'success',
-                            title: 'Mensajes enviados',
-                            html: `
-                                <p><strong>Total destinatarios:</strong> ${data.total}</p>
-                                <p><strong>Enviados correctamente:</strong> ${data.enviados}</p>
-                                <p><strong>Fallidos:</strong> ${data.fallidos.length}</p>
-                                ${detalleFallidos}
-                            `
+                            customClass: {
+                                popup: 'bg-white dark:bg-gray-800 rounded-xl shadow-2xl',
+                                title: 'text-2xl font-bold text-gray-800 dark:text-white',
+                                htmlContainer: 'text-gray-600 dark:text-gray-300',
+                                confirmButton: 'bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 px-6 rounded-lg transition-colors'
+                            }
                         });
-                    } else {
-                        Swal.fire('Error', data.error || 'Error inesperado en el servidor', 'error');
                     }
                 })
                 .catch(error => {
-                    Swal.close();
-                    console.error(error);
-                    Swal.fire('Error', 'No se pudo enviar el mensaje', 'error');
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Ocurrió un error al enviar los mensajes: ' + error.message,
+                        icon: 'error',
+                        customClass: {
+                            popup: 'bg-white dark:bg-gray-800 rounded-xl shadow-2xl',
+                            title: 'text-2xl font-bold text-gray-800 dark:text-white',
+                            htmlContainer: 'text-gray-600 dark:text-gray-300',
+                            confirmButton: 'bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-6 rounded-lg transition-colors'
+                        }
+                    });
                 });
             }
         });
     });
 }
-
 document.addEventListener("DOMContentLoaded", function () {
     enviarMensajeMasivo();
 });
