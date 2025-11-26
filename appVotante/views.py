@@ -12,9 +12,8 @@ from .forms import LoginVotanteForm
 from django.core.mail import send_mail
 from datetime import timedelta
 from django.shortcuts import render, get_object_or_404
-from votos.models import Candidato
 from uuid import UUID
-
+from django.views.decorators.http import require_POST
 
 
 # Vista principal del votante: lista de candidatos con búsqueda y paginación
@@ -143,29 +142,37 @@ def votante_view(request):
     usuario = Usuario.objects.get(idUsuario=votante_id)
     query = request.GET.get('q', '')
 
-    # Trae todos los candidatos y sus relaciones, sin filtrar por foto/propuesta
-    candidatos = Candidato.objects.select_related('usuario')\
-                                  .prefetch_related('cualidades')\
-                                  .all().distinct()
+    # Traer solo candidatos reales (no el voto en blanco)
+    candidatos = (
+        Candidato.objects
+        .select_related('usuario')
+        .filter(es_blanco=False)
+        .distinct()
+    )
 
-    # Filtro de búsqueda por nombre del usuario
+    # Filtro por nombre del usuario asociado al candidato
     if query:
-        candidatos = candidatos.filter(usuario__nombres_usuario__icontains=query)
+        candidatos = candidatos.filter(
+            usuario__nombres_usuario__icontains=query
+        )
 
-    # Paginación: 6 candidatos por página
+    # Traer el candidato especial "voto en blanco"
+    candidato_blanco = Candidato.objects.filter(es_blanco=True).first()
     paginator = Paginator(candidatos, 6)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
-    # Mensaje si no hay candidatos
     if not page_obj.object_list:
         messages.warning(request, "⚠️ No hay candidatos disponibles por el momento.")
 
     return render(request, 'appVotante/panel_votante.html', {
         'page_obj': page_obj,
         'query': query,
-        'nombre_usuario': usuario.nombres_usuario
+        'nombre_usuario': usuario.nombres_usuario,
+        'candidato_blanco_id': candidato_blanco.idCandidato if candidato_blanco else None
     })
+
+
 
 @role_required(['votante'])
 def panel_votante(request):
@@ -179,22 +186,28 @@ def panel_votante(request):
     return render(request, "panel_votante.html", {"candidatos": candidatos})
 
 # Vista para registrar un voto
+
+
+@require_POST
+@role_required(['votante'])
 def votar(request, idCandidato):
     candidato = get_object_or_404(Candidato, idCandidato=idCandidato)
-    votante_id = request.session.get('user_id')  # Debes tener el ID del usuario en sesión
+    votante_id = request.session.get('votante_id')
 
     if not votante_id:
-        messages.error(request, "⚠️ Debes iniciar sesión para votar.")
-        return redirect('appVotante:login_votante')  # Ajusta según tu URL de login
+        return JsonResponse({'success': False, 'message': 'No has iniciado sesión como votante.'})
 
-    # Evitar que un votante vote más de una vez por el mismo candidato
-    if Voto.objects.filter(votante_id=votante_id, candidato=candidato).exists():
-        messages.warning(request, "⚠️ Ya votaste por este candidato.")
-    else:
-        Voto.objects.create(votante_id=votante_id, candidato=candidato)
-        messages.success(request, "✅ ¡Voto registrado correctamente!")
+    # Verificar si ya votó
+    if Voto.objects.filter(votante_id=votante_id).exists():
+        return JsonResponse({'success': False, 'message': 'Ya realizaste tu voto.'})
 
-    return redirect('appVotante:votante_view')  # Ajusta el nombre de la URL si es diferente
+    # Registrar voto
+    Voto.objects.create(
+        votante_id=votante_id,
+        candidato=candidato
+    )
+
+    return JsonResponse({'success': True})
 
 
 # Vista para mostrar lista completa de candidatos (opcional)
