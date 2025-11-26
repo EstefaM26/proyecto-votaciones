@@ -1,41 +1,126 @@
-function fechaVotacion() {
-    const formHtml = document.getElementById("form-fecha-votacion-template").innerHTML;
-
-    Swal.fire({
-        title: 'Configurar Fecha de Votación',
-        html: formHtml,
-        showCancelButton: true,
-        confirmButtonText: 'Guardar',
-        cancelButtonText: 'Cancelar',
-        didOpen: () => {
-            document.querySelectorAll("#form-fecha-swal input").forEach(input => {
-                input.classList.add(
-                    "border","border-gray-300","rounded","px-3","py-2","w-full","mt-1"
-                );
+// Mostrar modal
+function mostrarModalFechas() {
+    // Clonar el template
+    const modalTemplate = document.getElementById('modal-fechas-template');
+    const modal = modalTemplate.content.cloneNode(true);
+    
+    // Añadir al final del body
+    const modalContainer = document.createElement('div');
+    modalContainer.id = 'modal-fechas-container';
+    modalContainer.appendChild(modal);
+    document.body.appendChild(modalContainer);
+    
+    // Aplicar estilos a los inputs
+    const inputs = modalContainer.querySelectorAll('input[type="datetime-local"]');
+    inputs.forEach(input => {
+        input.classList.add(
+            'w-full', 'pl-10', 'py-2', 'border', 'border-gray-300', 
+            'rounded-md', 'focus:ring-2', 'focus:ring-blue-500', 
+            'focus:border-blue-500', 'text-gray-700'
+        );
+    });
+    
+    // Manejar el envío del formulario
+    const form = modalContainer.querySelector('#form-fechas-votacion');
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(form);
+        
+        fetch('', {  // La URL actual
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                cerrarModal();
+                // Mostrar mensaje de éxito
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Guardado!',
+                    text: 'Las fechas se han configurado correctamente.',
+                    confirmButtonColor: '#3b82f6',
+                }).then(() => {
+                    location.reload();
+                });
+            } else {
+                throw new Error(data.error || 'Error al guardar las fechas');
+            }
+        })
+        .catch(error => {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: error.message,
+                confirmButtonColor: '#ef4444',
             });
-        },
-        preConfirm: () => {
-            const form = document.getElementById("form-fecha-swal");
-            const formData = new FormData(form);
-
-            return fetch("", {
-                method: "POST",
-                body: formData,
-                headers: {
-                    'X-CSRFToken': formData.get('csrfmiddlewaretoken')
-                }
-            }).then(response => response.json())
-            .then(data => {
-                if (!data.success) throw new Error(data.error || "Error al guardar");
-            }).then(() => {
-                Swal.fire("Guardado", "La fecha fue configurada.", "success")
-                    .then(() => location.reload());
-            }).catch(error => {
-                Swal.fire("Error", error.message, "error");
-            });
-        }
+        });
     });
 }
+
+// Cerrar modal
+function cerrarModal() {
+    const modal = document.getElementById('modal-fechas-container');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// Cerrar al hacer clic fuera del modal
+document.addEventListener('click', function(e) {
+    const modalContainer = document.getElementById('modal-fechas-container');
+    if (modalContainer && e.target === modalContainer) {
+        cerrarModal();
+    }
+});
+
+
+
+
+// aqui Cierra lo del modal
+
+
+// function fechaVotacion() {
+//     const formHtml = document.getElementById("form-fecha-votacion-template").innerHTML;
+
+//     Swal.fire({
+//         title: 'Configurar Fecha de Votación',
+//         html: formHtml,
+//         showCancelButton: true,
+//         confirmButtonText: 'Guardar',
+//         cancelButtonText: 'Cancelar',
+//         didOpen: () => {
+//             document.querySelectorAll("#form-fecha-swal input").forEach(input => {
+//                 input.classList.add(
+//                     "border","border-gray-300","rounded","px-3","py-2","w-full","mt-1"
+//                 );
+//             });
+//         },
+//         preConfirm: () => {
+//             const form = document.getElementById("form-fecha-swal");
+//             const formData = new FormData(form);
+
+//             return fetch("", {
+//                 method: "POST",
+//                 body: formData,
+//                 headers: {
+//                     'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+//                 }
+//             }).then(response => response.json())
+//             .then(data => {
+//                 if (!data.success) throw new Error(data.error || "Error al guardar");
+//             }).then(() => {
+//                 Swal.fire("Guardado", "La fecha fue configurada.", "success")
+//                     .then(() => location.reload());
+//             }).catch(error => {
+//                 Swal.fire("Error", error.message, "error");
+//             });
+//         }
+//     });
+// }
 
 
 
