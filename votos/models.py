@@ -66,6 +66,7 @@ class Usuario(models.Model):
     numero_documento = models.BigIntegerField(null=False, unique=True)
     email_usuario = models.EmailField(null=True, blank=True)
     rol = models.ForeignKey(Roles, on_delete=models.CASCADE, default=1)
+    fecha_expedicion = models.DateField(null=True, blank=True)
     def __str__(self):
         return self.nombres_usuario
 

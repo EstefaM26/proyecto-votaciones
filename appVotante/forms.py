@@ -20,3 +20,9 @@ class LoginVotanteForm(forms.Form):
             'placeholder': 'Ingresa tu número de documento'
         })
     )
+    
+    fecha_expedicion = forms.DateField(
+        label='Fecha de Expedición', 
+        widget=forms.DateInput(attrs={ 
+            'type': 'date', 
+            'class': 'shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-green-500' }) )

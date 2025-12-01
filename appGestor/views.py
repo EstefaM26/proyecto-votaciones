@@ -268,6 +268,27 @@ def importar_votantes(request):
                 # =============================
                 # CAMPOS QUE SE USAN
                 # =============================
+                # =============================
+# VALIDAR FECHA_EXPEDICION_DOCUMENTO
+# =============================
+                fecha_expedicion = row.get("FECHA_EXPEDICION_DOCUMENTO")
+
+                # No puede venir vacía
+                if pd.isna(fecha_expedicion):
+                    errores += 1
+                    print("Error: FECHA_EXPEDICION_DOCUMENTO vacío")
+                    continue
+
+                # Debe ser fecha válida
+                try:
+                    # Si viene como string tipo "3/12/25", lo convierte a fecha
+                    fecha_expedicion = pd.to_datetime(fecha_expedicion, errors='raise').date()
+                except Exception:
+                    errores += 1
+                    print(f"Error: FECHA_EXPEDICION_DOCUMENTO inválida → {fecha_expedicion}")
+                    continue
+
+                
                 tipo_doc, _ = TipoDocumento.objects.get_or_create(
                     sigla=row['TIPO_DOCUMENTO'],
                     defaults={'descripcion': row['TIPO_DOCUMENTO']}
@@ -296,6 +317,8 @@ def importar_votantes(request):
                         'Ficha': ficha,
                         'Jornada': jornada,
                         'rol': rol_votante,
+                        'fecha_expedicion': fecha_expedicion,
+                        
                     }
                 )
 

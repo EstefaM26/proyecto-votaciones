@@ -18,21 +18,14 @@ from django.views.decorators.http import require_POST
 
 # Vista principal del votante: lista de candidatos con búsqueda y paginación
 def login_votante(request):
-    # Si ya inició sesión como votante
-    if request.session.get('votante_id'):
-        return redirect('appVotante:panel_votante')
-
-    # Si es gestor, redirigir
-    if request.session.get('user_id'):
-        if request.session.get('rol') == 'gestor':
-            return redirect('appGestor:gestor')
-        return redirect('inicio')
-        
     if request.method == 'POST':
         form = LoginVotanteForm(request.POST)
         if form.is_valid():
+
+
             tipo_doc = form.cleaned_data['tipo_documento']
             numero_doc = form.cleaned_data['numero_documento']
+            fecha_exp = form.cleaned_data['fecha_expedicion']
 
             try:
                 usuario = Usuario.objects.get(
@@ -42,7 +35,11 @@ def login_votante(request):
             except Usuario.DoesNotExist:
                 return JsonResponse({'status': 'no_encontrado'})
 
-            # Verificar si ya votó
+            # Validar fecha de expedición
+            if usuario.fecha_expedicion != fecha_exp:
+                return JsonResponse({'status': 'fecha_incorrecta'})
+
+            # Validar si ya votó
             if Voto.objects.filter(votante=usuario).exists():
                 return JsonResponse({'status': 'ya_voto'})
 
@@ -51,11 +48,12 @@ def login_votante(request):
                 'nombre': usuario.nombres_usuario,
                 'id': usuario.idUsuario
             })
-
     else:
         form = LoginVotanteForm()
 
     return render(request, 'AppVotante/loginV.html', {'form': form})
+
+
 
 def generar_token(usuario):
     TokenVotante.objects.filter(usuario=usuario).delete()
@@ -73,6 +71,8 @@ def enviar_token_correo(request):
         correo = request.POST.get('correo')
         votante_id = request.POST.get('votante_id')
 
+        print("📨 Correo recibido del formulario:", correo)
+
         if not votante_id:
             return JsonResponse({'status': 'sesion_perdida'})
 
@@ -80,6 +80,23 @@ def enviar_token_correo(request):
             usuario = Usuario.objects.get(idUsuario=votante_id)
         except Usuario.DoesNotExist:
             return JsonResponse({'status': 'no_encontrado'})
+
+        print("💾 Correo guardado en la BASE DE DATOS:", usuario.email_usuario)
+
+        email_actual = usuario.email_usuario
+
+        # 🚫 Si YA tiene correo y es distinto → NO permitir cambiarlo
+        if email_actual not in [None, ""] and email_actual != correo:
+            return JsonResponse({'status': 'correo_no_modificable'})
+
+        # 🚫 Verificar si otro usuario ya usa este correo
+        if Usuario.objects.filter(email_usuario=correo).exclude(idUsuario=votante_id).exists():
+            return JsonResponse({'status': 'correo_ya_usado'})
+
+        # 🟢 Guardar correo solo si estaba vacío o null
+        if email_actual in [None, ""]:
+            usuario.email_usuario = correo
+            usuario.save()
 
         token = generar_token(usuario)
         link = f"http://127.0.0.1:8000/votante/validar-token/?token={token}"
@@ -95,6 +112,7 @@ def enviar_token_correo(request):
         return JsonResponse({'status': 'correo_enviado'})
 
     return JsonResponse({'status': 'error'})
+
 
 
 
