@@ -1,4 +1,9 @@
-// Mostrar modal
+// Variables globales
+let fechaInicioSeleccionada = null;
+let fechaFinSeleccionada = null;
+let flatpickrInstance = null;
+
+// Función para mostrar el modal
 function mostrarModalFechas() {
     // Clonar el template
     const modalTemplate = document.getElementById('modal-fechas-template');
@@ -7,65 +12,106 @@ function mostrarModalFechas() {
     // Añadir al final del body
     const modalContainer = document.createElement('div');
     modalContainer.id = 'modal-fechas-container';
+    modalContainer.innerHTML = ''; // Limpiar contenido previo
     modalContainer.appendChild(modal);
     document.body.appendChild(modalContainer);
-    
-    // Aplicar estilos a los inputs
-    const inputs = modalContainer.querySelectorAll('input[type="datetime-local"]');
-    inputs.forEach(input => {
-        input.classList.add(
-            'w-full', 'pl-10', 'py-2', 'border', 'border-gray-300', 
-            'rounded-md', 'focus:ring-2', 'focus:ring-blue-500', 
-            'focus:border-blue-500', 'text-gray-700'
-        );
+
+    // Inicializar flatpickr
+    flatpickrInstance = flatpickr("#rango-fechas", {
+        mode: "range",
+        dateFormat: "Y-m-d",
+        locale: "es",
+        minDate: "today",
+        showMonths: 1,
+        static: true,
+        onChange: function(selectedDates) {
+            if (selectedDates.length === 2) {
+                fechaInicioSeleccionada = selectedDates[0];
+                fechaFinSeleccionada = selectedDates[1];
+            }
+        }
     });
-    
+
     // Manejar el envío del formulario
     const form = modalContainer.querySelector('#form-fechas-votacion');
     form.addEventListener('submit', function(e) {
         e.preventDefault();
-        const formData = new FormData(form);
-        
-        fetch('', {  // La URL actual
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                cerrarModal();
-                // Mostrar mensaje de éxito
-                Swal.fire({
-                    icon: 'success',
-                    title: '¡Guardado!',
-                    text: 'Las fechas se han configurado correctamente.',
-                    confirmButtonColor: '#3b82f6',
-                }).then(() => {
-                    location.reload();
-                });
-            } else {
-                throw new Error(data.error || 'Error al guardar las fechas');
-            }
-        })
-        .catch(error => {
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: error.message,
-                confirmButtonColor: '#ef4444',
-            });
-        });
+        guardarFechas();
     });
 }
 
-// Cerrar modal
+// Función para guardar las fechas
+function guardarFechas() {
+    if (!fechaInicioSeleccionada || !fechaFinSeleccionada) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Selección incompleta',
+            text: 'Por favor, selecciona un rango de fechas válido.',
+            confirmButtonColor: '#10B981',
+        });
+        return;
+    }
+
+    // Formatear fechas para enviar al servidor
+    const formData = new FormData();
+    formData.append('form_type', 'fecha');
+    formData.append('fecha_inicio', fechaInicioSeleccionada.toISOString().split('T')[0]);
+    formData.append('fecha_fin', fechaFinSeleccionada.toISOString().split('T')[0]);
+
+    // Mostrar carga
+    Swal.fire({
+        title: 'Guardando...',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    // Enviar datos al servidor
+    fetch('', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Guardado!',
+                text: 'Las fechas se han configurado correctamente.',
+                confirmButtonColor: '#10B981',
+            }).then(() => {
+                location.reload();
+            });
+        } else {
+            throw new Error(data.error || 'Error al guardar las fechas');
+        }
+    })
+    .catch(error => {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: error.message || 'Ocurrió un error al guardar las fechas',
+            confirmButtonColor: '#EF4444',
+        });
+    })
+    .finally(() => {
+        cerrarModal();
+    });
+}
+
+// Función para cerrar el modal
 function cerrarModal() {
     const modal = document.getElementById('modal-fechas-container');
     if (modal) {
         modal.remove();
+    }
+    if (flatpickrInstance) {
+        flatpickrInstance.destroy();
+        flatpickrInstance = null;
     }
 }
 
