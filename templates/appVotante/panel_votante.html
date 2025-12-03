@@ -62,58 +62,53 @@
       
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
 
-    {% for candidato in page_obj %}
+{% for candidato in page_obj %}
 
-    <div onclick="window.location.href='{% url 'appCandidato:detalles_candidato' candidato.idCandidato %}'"
+<div onclick="window.location.href='{% url 'appCandidato:detalles_candidato' candidato.idCandidato %}'"
+    
+    {# 1. AÑADIDO: h-80 para altura fija. ELIMINADO: justify-center (puede interferir con h-full) #}
+    class="tarjeta h-80 relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center cursor-pointer shadow-lg hover:shadow-2xl transition">
 
-        class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center cursor-pointer shadow-lg hover:shadow-2xl transition">
-
-        <!-- Número del tarjetón -->
-        <div class="absolute top-4 right-4 bg-green-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">
-            #{{ forloop.counter|stringformat:"03d" }}
-        </div>
-
-        <!-- Foto del candidato -->
-        <div class="md:w-1/2 h-56 md:h-auto overflow-hidden flex justify-center bg-gray-100">
-            {% if candidato.usuario.foto %} 
-              <img src="{{ candidato.foto_url }}" alt="Foto de candidato" class="object-cover w-full h-full">
-            {% else %}
-              <img src="{% static 'img/default-user.png' %}">
-            {% endif %}
-        </div>
-
-        <!-- Información -->
-        <div class="md:w-1/2 p-8 flex flex-col items-center justify-center text-center space-y-3">
-
-          <!-- Nombre del candidato -->
-            <h2 class="text-2xl font-bold">
-                {{ candidato.usuario.nombres_usuario }} {{ candidato.usuario.apellidos_usuario }}
-            </h2>
-
-            <!-- Ficha candidato-->
-            <p class="text-black-600">
-                <span class="font-semibold">Ficha:</span>
-                {{ candidato.usuario.Ficha.numeroFicha }}
-            </p>
-
-          
-
-            <!-- Logo SENA -->
-            <div class="mt-8">
-                <img src="{% static 'img/logoSena1.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
-            </div>
-        </div>
-
+    <div class="absolute top-4 right-4 bg-green-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">
+        #{{ forloop.counter|stringformat:"03d" }}
     </div>
 
-    {% endfor %}
+    <div class="md:w-1/2 h-full overflow-hidden flex justify-center bg-gray-100">
+        <img src="{{ candidato.foto_url }}" 
+             alt="Foto de candidato" 
+             
+             {# La imagen ya tiene estas clases, que aseguran que cubra todo el espacio #}
+             class="object-cover w-full h-full"> 
+    </div>
+
+    <div class="md:w-1/2 p-8 flex flex-col items-center justify-center text-center space-y-3">
+
+      <h2 class="text-2xl font-bold">
+            {{ candidato.usuario.nombres_usuario }} {{ candidato.usuario.apellidos_usuario }}
+        </h2>
+
+        <p class="text-black-600">
+            <span class="font-semibold">Ficha:</span>
+            {{ candidato.usuario.Ficha.numeroFicha }}
+        </p>
+
+        <div class="mt-8">
+            <img src="{% static 'img/logoSena1.png' %}" alt="Logo SENA" class="h-14 opacity-90 mx-auto">
+        </div>
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
 
       
 
      
 
       <div onclick="confirmarVotoEnBlanco({{candidato_blanco_id}})"
-     class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center md:col-span-2">
+     class="tarjeta relative rounded-2xl overflow-hidden flex flex-col md:flex-row items-center justify-center mt-10 md:col-span-2">
     <div class="md:w-full p-8 flex flex-col items-center justify-center text-center space-y-3">
         <h2 class="text-2xl font-bold">Voto en blanco</h2>
         <div class="mt-8">

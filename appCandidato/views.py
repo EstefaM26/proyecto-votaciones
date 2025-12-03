@@ -19,6 +19,7 @@ from django.utils import timezone
 
 from votos.models import Usuario, Roles, Candidato, Postulacion
 from django.db.models import Q
+from votos.models import  Candidato,  Usuario, Postulacion, Roles
 
 
 
@@ -384,26 +385,42 @@ emojis = ['😃','💪','🔥','🌟']  # ejemplo
  """
 
 def detalles_candidato(request, idCandidato):
-    # Obtener el candidato o devolver 404 si no existe
+    # (Asumiendo que ya corrigiste la URL para que acepte idCandidato)
     candidato = get_object_or_404(Candidato, idCandidato=idCandidato)
 
+    # --- CORRECCIÓN PARA CUALIDADES ---
+    lista_cualidades = candidato.cualidades
+    try:
+        # Ordenar la lista de cualidades por 'idCualidad' descendente y tomar las primeras 4
+        cualidades_ordenadas = sorted(
+            lista_cualidades, 
+            key=lambda c: c['idCualidad'], 
+            reverse=True
+        )
+        cualidades = cualidades_ordenadas[:4]
+    except (TypeError, KeyError):
+        # En caso de error (lista mal formada o campo vacío), se usa la lista sin ordenar
+        cualidades = lista_cualidades[:4] 
+
+    # --- CORRECCIÓN PARA PROPUESTAS ---
+    lista_propuestas = candidato.propuestas
+    try:
+        # Ordenar la lista de propuestas por 'id' descendente y tomar las primeras 4
+        propuestas_ordenadas = sorted(
+            lista_propuestas, 
+            key=lambda p: p['id'], 
+            reverse=True
+        )
+        propuestas = propuestas_ordenadas[:4]
+    except (TypeError, KeyError):
+        # En caso de error, se usa la lista sin ordenar
+        propuestas = lista_propuestas[:4]
     
-    # Obtener las 4 últimas cualidades del candidato
-    cualidades = candidato.cualidades.order_by('-idCualidad')[:4]
 
-    # Obtener las 4 últimas propuestas del candidato
-    # Suponiendo que haya un campo ManyToMany o ForeignKey llamado 'propuestas'
-    # Si es un ForeignKey en otra tabla, se podría hacer algo como candidato.propuesta_set.all()
-    if hasattr(candidato, 'propuestas'):
-        propuestas = candidato.propuestas.order_by('-id')[:4]
-    else:
-        propuestas = []
-
-    # Foto y video (asumiendo que son campos ImageField y FileField)
+    # Foto y video
     foto = candidato.foto if hasattr(candidato, 'foto') else None
     video = candidato.video if hasattr(candidato, 'video') else None
 
-    # Pasar todos los datos al template
     context = {
         'candidato': candidato,
         'cualidades': cualidades,
@@ -412,7 +429,7 @@ def detalles_candidato(request, idCandidato):
         'video': video,
     }
 
-    return render(request, 'detalle_candidato.html',   context)
+    return render(request, 'detalle_candidato.html', context)
 
 
 
@@ -425,58 +442,83 @@ def volver_candidato(request):
 
     try:
         id_usuario = request.POST.get("idUsuario")
-        propuesta_txt = request.POST.get("propuesta")
-        cualidades_txt = request.POST.get("cualidades")
+        
+        # 🎯 1. RECIBIR DATOS DEL FORMULARIO
+        
+        # Propuestas
+        propuesta_txt_1 = request.POST.get("propuesta_txt_1")
+        propuesta_txt_2 = request.POST.get("propuesta_txt_2")
+        propuesta_txt_3 = request.POST.get("propuesta_txt_3")
+        
+        # Cualidades
+        cualidad_txt_1 = request.POST.get("cualidad_txt_1")
+        cualidad_txt_2 = request.POST.get("cualidad_txt_2")
+        cualidad_txt_3 = request.POST.get("cualidad_txt_3")
+
         foto = request.FILES.get("foto")
         video = request.FILES.get("video")
 
         usuario = get_object_or_404(Usuario, idUsuario=id_usuario)
 
-        # VALIDACIONES
-        if not propuesta_txt or len(propuesta_txt) < 10:
-            return JsonResponse({"ok": False, "msg": "La propuesta es muy corta"})
+        # -------------------------
+        # 🔹 2. VALIDACIONES DE DATOS
+        # -------------------------
+        
+        # Propuestas
+        propuestas_entrantes = [propuesta_txt_1, propuesta_txt_2, propuesta_txt_3]
+        propuestas_validas = [p for p in propuestas_entrantes if p and len(p) >= 10]
+        if len(propuestas_validas) < 3:
+             return JsonResponse({"ok": False, "msg": "Debes enviar y describir mínimo 3 propuestas (10 caracteres c/u)."})
 
-        if not cualidades_txt or len(cualidades_txt) < 10:
-            return JsonResponse({"ok": False, "msg": "Las cualidades son muy cortas"})
+        # Cualidades
+        cualidades_entrantes = [cualidad_txt_1, cualidad_txt_2, cualidad_txt_3]
+        cualidades_validas = [c for c in cualidades_entrantes if c and len(c) >= 5]
+        if len(cualidades_validas) < 3:
+            return JsonResponse({"ok": False, "msg": "Debes enviar mínimo 3 cualidades (5 caracteres c/u)."})
 
+        # Foto
         if not foto:
             return JsonResponse({"ok": False, "msg": "Debes subir una foto"})
 
+        # Vacante
         vacante = Postulacion.objects.first()
         if not vacante:
             return JsonResponse({"ok": False, "msg": "No hay una postulación activa"})
 
+
         # -------------------------
-        # 🔹 CREAR CANDIDATO
+        # 🔹 3. CREAR CANDIDATO
         # -------------------------
         candidato = Candidato.objects.create(
-            usuario=usuario,  # ✔ TU MODELO USA "usuario"
+            usuario=usuario,  
             foto=foto,
+            video=video,
             vacante=vacante,
             fin_postulacion=timezone.now() + timezone.timedelta(days=3)
         )
-
+        
         # -------------------------
-        # 🔹 CREAR PROPUESTA
+        # 🔹 4. ALMACENAR DATOS JSON
         # -------------------------
-        Propuesta.objects.create(
-            candidato=candidato,
-            titulo="Propuesta Principal",
-            descripcion=propuesta_txt,
-            video=video
-        )
-
+        
+        # Propuestas JSON
+        datos_json_propuestas = []
+        for i, descripcion in enumerate(propuestas_validas):
+            datos_json_propuestas.append({
+                "titulo": f"Propuesta {i + 1}",
+                "descripcion": descripcion,
+            })
+            
+        candidato.propuestas = datos_json_propuestas
+        
+        # Cualidades JSON
+        candidato.cualidades = cualidades_validas 
+        
+        # Guardar todos los cambios
+        candidato.save() 
+        
         # -------------------------
-        # 🔹 AGREGAR CUALIDADES M2M
-        # -------------------------
-        cualidades_lista = [c.strip() for c in cualidades_txt.split(",")]
-
-        for nombre in cualidades_lista:
-            cualidad, created = Cualidad.objects.get_or_create(nombre_cualidad=nombre)
-            candidato.cualidades.add(cualidad)
-
-        # -------------------------
-        # 🔹 CAMBIAR ROL DEL USUARIO
+        # 🔹 5. CAMBIAR ROL DEL USUARIO
         # -------------------------
         rol_candidato = Roles.objects.get(nombre="candidato")
         usuario.rol = rol_candidato
@@ -486,7 +528,7 @@ def volver_candidato(request):
 
     except Exception as e:
         print("ERROR BACKEND:", e)
-        return JsonResponse({"ok": False, "msg": "Error en el servidor"})
+        return JsonResponse({"ok": False, "msg": f"Error en el servidor: {e}"})
 
 
 
