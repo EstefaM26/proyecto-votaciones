@@ -39,6 +39,8 @@
   </style>
 </head>
 
+{% csrf_token %}
+
 <body class="text-white font-sans">
   {% include 'components/users/nav.html' %}
 
@@ -155,6 +157,12 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
+function getCSRFToken() {
+    return document.cookie.split("; ")
+        .find(row => row.startsWith("csrftoken="))
+        ?.split("=")[1];
+}
+
 function confirmarVotoEnBlanco(idCandidatoBlanco) {
     Swal.fire({
         title: '¿Estás seguro?',
@@ -169,7 +177,7 @@ function confirmarVotoEnBlanco(idCandidatoBlanco) {
             fetch(`/votante/votar/${idCandidatoBlanco}/`, {
                 method: "POST",
                 headers: {
-                    "X-CSRFToken": "{{ csrf_token }}",
+                    "X-CSRFToken": getCSRFToken(),
                 }
             })
             .then(res => res.json())
@@ -180,10 +188,15 @@ function confirmarVotoEnBlanco(idCandidatoBlanco) {
                 } else {
                     Swal.fire("Error", data.message, "error");
                 }
+            })
+            .catch(err => {
+                console.error(err);
+                Swal.fire("Error", "No se pudo registrar tu voto.", "error");
             });
         }
     });
 }
+
 </script>
 
 

@@ -224,18 +224,13 @@ def votar(request, idCandidato):
         votante_id=votante_id,
         candidato=candidato
     )
+    
+    request.session.flush()
 
     return JsonResponse({'success': True})
 
 
 # Vista para mostrar lista completa de candidatos (opcional)
-def lista_candidatos(request):
-    candidatos = Candidato.objects.select_related('usuario', 'vacante') \
-                                   .prefetch_related('cualidades', 'propuesta') \
-                                   .all()
-    return render(request, 'votante/lista_candidatos.html', {
-        'candidatos': candidatos
-    })
 
 def no_autorizado(request):
     return render(request, 'no_autorizado.html')
