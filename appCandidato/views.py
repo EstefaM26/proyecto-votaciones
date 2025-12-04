@@ -436,99 +436,103 @@ def detalles_candidato(request, idCandidato):
 
 
 
+
+
 def volver_candidato(request):
     if request.method != "POST":
         return JsonResponse({"ok": False, "msg": "Método no permitido"})
 
     try:
+        # 1. RECUPERACIÓN DE DATOS CLAVE Y ARCHIVOS
         id_usuario = request.POST.get("idUsuario")
-        
-        # 🎯 1. RECIBIR DATOS DEL FORMULARIO
-        
-        # Propuestas
-        propuesta_txt_1 = request.POST.get("propuesta_txt_1")
-        propuesta_txt_2 = request.POST.get("propuesta_txt_2")
-        propuesta_txt_3 = request.POST.get("propuesta_txt_3")
-        
-        # Cualidades
-        cualidad_txt_1 = request.POST.get("cualidad_txt_1")
-        cualidad_txt_2 = request.POST.get("cualidad_txt_2")
-        cualidad_txt_3 = request.POST.get("cualidad_txt_3")
-
         foto = request.FILES.get("foto")
         video = request.FILES.get("video")
+        
+        # -----------------------------------------------
+        # 2. PROCESAR DATOS DINÁMICOS Y FILTRAR
+        # -----------------------------------------------
+        
+        propuestas_validas_json = [] 
+        cualidades_validas_list = []
+        
+        # Iterar sobre todos los campos POST para encontrar las propuestas/cualidades dinámicas
+        for key, value in request.POST.items():
+            value = value.strip()
+            
+            # --- PROCESAR PROPUESTAS
+            if key.startswith("propuesta_txt_") and value:
+                if len(value) >= 10:
+                    # Guardamos la data con formato JSON, usando el tamaño actual como orden
+                    propuestas_validas_json.append({
+                        "titulo": f"Propuesta {len(propuestas_validas_json) + 1}",
+                        "descripcion": value,
+                    })
+                # Si no es válida, no se incluye en la lista
+            
+            # --- PROCESAR CUALIDADES
+            elif key.startswith("cualidad_txt_") and value:
+                if len(value) >= 5:
+                    # Guardamos solo la descripción si es válida
+                    cualidades_validas_list.append(value)
+                # Si no es válida, no se incluye en la lista
 
-        usuario = get_object_or_404(Usuario, idUsuario=id_usuario)
 
         # -------------------------
-        # 🔹 2. VALIDACIONES DE DATOS
+        # 3. VALIDACIONES
         # -------------------------
         
-        # Propuestas
-        propuestas_entrantes = [propuesta_txt_1, propuesta_txt_2, propuesta_txt_3]
-        propuestas_validas = [p for p in propuestas_entrantes if p and len(p) >= 10]
-        if len(propuestas_validas) < 3:
-             return JsonResponse({"ok": False, "msg": "Debes enviar y describir mínimo 3 propuestas (10 caracteres c/u)."})
+        # Validar Mínimo de Propuestas (3)
+        if len(propuestas_validas_json) < 3:
+             return JsonResponse({"ok": False, "msg": "Debes enviar y describir mínimo 3 propuestas válidas (10 caracteres c/u)."})
 
-        # Cualidades
-        cualidades_entrantes = [cualidad_txt_1, cualidad_txt_2, cualidad_txt_3]
-        cualidades_validas = [c for c in cualidades_entrantes if c and len(c) >= 5]
-        if len(cualidades_validas) < 3:
-            return JsonResponse({"ok": False, "msg": "Debes enviar mínimo 3 cualidades (5 caracteres c/u)."})
+        # Validar Mínimo de Cualidades (3)
+        if len(cualidades_validas_list) < 3:
+            return JsonResponse({"ok": False, "msg": "Debes enviar mínimo 3 cualidades válidas (5 caracteres c/u)."})
 
-        # Foto
+        # Validar Foto
         if not foto:
             return JsonResponse({"ok": False, "msg": "Debes subir una foto"})
 
-        # Vacante
+        # Validar Vacante
         vacante = Postulacion.objects.first()
         if not vacante:
             return JsonResponse({"ok": False, "msg": "No hay una postulación activa"})
-
+            
+        # Obtener Usuario
+        usuario = get_object_or_404(Usuario, idUsuario=id_usuario)
 
         # -------------------------
-        # 🔹 3. CREAR CANDIDATO
+        # 4. CREAR Y GUARDAR CANDIDATO
         # -------------------------
         candidato = Candidato.objects.create(
             usuario=usuario,  
             foto=foto,
-            video=video,
+            video=video, # Se usa el objeto de request.FILES
             vacante=vacante,
             fin_postulacion=timezone.now() + timezone.timedelta(days=3)
         )
         
-        # -------------------------
-        # 🔹 4. ALMACENAR DATOS JSON
-        # -------------------------
+        # Almacenar los datos dinámicos en los campos JSONField
+        candidato.propuestas = propuestas_validas_json
+        candidato.cualidades = cualidades_validas_list
         
-        # Propuestas JSON
-        datos_json_propuestas = []
-        for i, descripcion in enumerate(propuestas_validas):
-            datos_json_propuestas.append({
-                "titulo": f"Propuesta {i + 1}",
-                "descripcion": descripcion,
-            })
-            
-        candidato.propuestas = datos_json_propuestas
-        
-        # Cualidades JSON
-        candidato.cualidades = cualidades_validas 
-        
-        # Guardar todos los cambios
         candidato.save() 
         
         # -------------------------
-        # 🔹 5. CAMBIAR ROL DEL USUARIO
+        # 5. CAMBIAR ROL DEL USUARIO
         # -------------------------
+        # Nota: Asegúrate de que el objeto Roles sea accesible o esté importado correctamente
         rol_candidato = Roles.objects.get(nombre="candidato")
         usuario.rol = rol_candidato
         usuario.save()
 
         return JsonResponse({"ok": True, "msg": "Candidato registrado exitosamente"})
 
+    except Roles.DoesNotExist:
+        return JsonResponse({"ok": False, "msg": "Error: El rol 'candidato' no existe."}, status=500)
     except Exception as e:
         print("ERROR BACKEND:", e)
-        return JsonResponse({"ok": False, "msg": f"Error en el servidor: {e}"})
+        return JsonResponse({"ok": False, "msg": f"Error en el servidor: {e}"}, status=500)
 
 
 

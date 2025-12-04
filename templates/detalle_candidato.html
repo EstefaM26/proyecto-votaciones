@@ -167,7 +167,7 @@
     <section id="qualities" class="py-20 bg-white">
         <div class="container mx-auto px-4">
             <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in mt-10">
-                Mis Cualidades
+               🌟 Mis Cualidades
             </h2>
 
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto fade-in">
@@ -182,20 +182,14 @@
                         {% if forloop.counter == 1 %} 
                         {% elif forloop.counter == 2 %} 
                         {% elif forloop.counter == 3 %} 
-                        {% else %} 🌟
+                        {% else %} 
                         {% endif %}
                     </div>
                     <h4 class="text-xl font-semibold mb-3 text-gray-800">Cualidad {{ forloop.counter }}</h4>
                     <p class="text-gray-600 font-medium">{{ cualidad_txt }}</p>
                 </div>
                 {% empty %}
-                <div class="bg-white rounded-xl p-6 shadow-lg card-hover border border-gray-100 col-span-full text-center">
-                    <div class="text-4xl mb-4">⚠️</div>
-                    <h4 class="text-xl font-semibold mb-3 text-gray-800">Información Pendiente</h4>
-                    <p class="text-gray-600">Las cualidades del candidato se publicarán próximamente.</p>
-                </div>
                 {% endfor %}
-
             </div>
         </div> 
     </section>
@@ -203,40 +197,28 @@
     
     <section id="proposals" class="py-20 bg-gray-50 mt-10">
         <div class="container mx-auto px-4">
-            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in">
-                Mis Propuestas
+            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in mt-4">
+               📢  Mis Propuestas 
             </h2>
-            
-            <div class="max-w-6xl mx-auto">
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {% for propuesta in propuestas %}
-                    <div class=" bg-white rounded-xl overflow-hidden shadow-lg card-hover border border-gray-100 fade-in text-center ">
-                        <div class="p-6">
-                            <div class="text-4xl mb-4">{{ propuesta.emoji }}</div>
-                            <h3 class="text-xl font-semibold mb-3 text-gray-800">{{ propuesta.titulo }}</h3>
-                            <p class="text-gray-600 mb-4">{{ propuesta.descripcion }}</p>
-                            
-                           
-                            
-                            {% if propuesta.descripcion_completa %}
-                            <button onclick="openProposalDetails('{{ propuesta.id }}')" 
-                                    class="w-full border border-green-600 text-green-600 py-2 px-4 rounded-lg hover:bg-green-50 transition-all">
-                                <i class="fas fa-info-circle mr-2"></i>
-                                Ver Detalles
-                            </button>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto fade-in">
+                    
+                {% for propuesta in candidato.propuestas %} 
+                <div class=" bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100 fade-in text-center 
+                        transition-all duration-300 transform hover:shadow-2xl hover:scale-[1.02]">
+                    <div class="p-6">
+                        <div class="text-4xl mb-4">
+                            {% if forloop.counter == 1 %} 
+                            {% elif forloop.counter == 2 %} 
+                            {% elif forloop.counter == 3 %} 
+                            {% else %} 
                             {% endif %}
                         </div>
+                            
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800">{{ propuesta.titulo }}</h3>
+                        <p class="text-gray-600 mb-4">{{ propuesta.descripcion }}</p>
                     </div>
-                    {% empty %}
-                    <div class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100 fade-in col-span-full">
-                        <div class="p-8 text-center">
-                            <div class="text-6xl mb-4">📋</div>
-                            <h3 class="text-2xl font-semibold mb-3 text-gray-800">Propuestas en desarrollo</h3>
-                            <p class="text-gray-600">Las propuestas detalladas se publicarán próximamente. ¡Mantente atento!</p>
-                        </div>
-                    </div>
-                    {% endfor %}
                 </div>
+                {% endfor %}         
             </div>
         </div>
     </section>
