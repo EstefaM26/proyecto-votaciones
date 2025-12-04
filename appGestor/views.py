@@ -13,13 +13,14 @@ import string ,hashlib, random, openpyxl, json, pandas as pd
 from datetime import date, timedelta,datetime
 #importaciones propias
 from .forms import FechaVotacionForm, UsuarioForm, LoginForm
-from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Ficha, Roles, Programas, Jornada
+from votos.models import FechaVotacion, Usuario, Voto, Password ,TipoDocumento, Ficha, Roles, Programas, Jornada, Candidato
 
 from django.views.decorators.cache import never_cache
 from votos.utils import validar_contrasena,generar_password
 # Ahora esta contraseña cumple siempre con las reglas
 import logging
 from django.utils import timezone
+
 
 logger = logging.getLogger(__name__)
 
@@ -426,31 +427,44 @@ def admins(request):
     return render(request, 'appGestor/admins.html', context)
 
 
+
+
 def candidatos(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)
+        
     user_id = request.session.get('user_id')
-    usuario = Usuario.objects.get(idUsuario=user_id)
+    usuario = Usuario.objects.get(idUsuario=user_id) # El usuario que navega
     nombre_usuario = request.session.get('NombreUsuario')
     query = request.GET.get('q', '')
-    candidatos_lista = Usuario.objects.filter(rol_id=2)
+
+    # 🟢 SOLUCIÓN: CONSULTA AL MODELO CANDIDATO, NO A USUARIO FILTRADO POR ROL
+    # Filtra todos los objetos Candidato y optimiza la carga de datos del Usuario asociado.
+    candidatos_query = Candidato.objects.select_related('usuario').order_by('idCandidato')
+
     if query:
-        candidatos_lista = candidatos_lista.filter(
-            Q(nombres_usuario__icontains=query) | Q(numero_documento__icontains=query)
+        # Filtra por campos del modelo Usuario que está relacionado
+        candidatos_query = candidatos_query.filter(
+            Q(usuario__nombres_usuario__icontains=query) | 
+            Q(usuario__apellidos_usuario__icontains=query) |
+            Q(usuario__numero_documento__icontains=query) 
         )
-    candidatos_lista = candidatos_lista.order_by('idUsuario')
-    paginator = Paginator(candidatos_lista, 10)
+
+    # 3. PAGINACIÓN (usando 'candidato' como la lista paginada)
+    paginator = Paginator(candidatos_query, 10)
     page = request.GET.get('page')
+    
     try:
-        candidato = paginator.page(page)
+        candidato = paginator.page(page) # Aquí 'candidato' es un Page object con objetos Candidato
     except PageNotAnInteger:
         candidato = paginator.page(1)
     except EmptyPage:
         candidato = paginator.page(paginator.num_pages)
+        
     context = {
-        'usuario': usuario,
+        'usuario': usuario, # Usuario que navega (Gestor/Admin)
         'nombre_usuario': nombre_usuario,
-        'candidato': candidato,
+        'candidato': candidato, # Contiene objetos Candidato
         'query': query,
     }
     return render(request, 'appGestor/candidatos.html', context)
