@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from votos.models import Usuario, Candidato, TokenVotante, Voto
 from django.utils import timezone
-
+from django.conf import settings
 from votos.models import TokenVotante
 from .decorators import role_required
 from django.http import JsonResponse
@@ -209,27 +209,46 @@ def panel_votante(request):
 @require_POST
 @role_required(['votante'])
 def votar(request, idCandidato):
-    candidato = get_object_or_404(Candidato, idCandidato=idCandidato)
-    votante_id = request.session.get('votante_id')
+    try:
+        candidato = get_object_or_404(Candidato, idCandidato=idCandidato)
+        votante_id = request.session.get('votante_id')
 
-    if not votante_id:
-        return JsonResponse({'success': False, 'message': 'No has iniciado sesión como votante.'})
+        if not votante_id:
+            return JsonResponse({'success': False, 'message': 'No has iniciado sesión como votante.'})
 
-    # Verificar si ya votó
-    if Voto.objects.filter(votante_id=votante_id).exists():
-        return JsonResponse({'success': False, 'message': 'Ya realizaste tu voto.'})
+        votante = Usuario.objects.get(idUsuario=votante_id)
 
-    # Registrar voto
-    Voto.objects.create(
-        votante_id=votante_id,
-        candidato=candidato
-    )
-    
-    request.session.flush()
+        # Verificar si ya votó
+        if Voto.objects.filter(votante_id=votante_id).exists():
+            return JsonResponse({'success': False, 'message': 'Ya realizaste tu voto.'})
 
-    return JsonResponse({'success': True})
+        # Registrar voto
+        Voto.objects.create(
+            votante=votante,
+            candidato=candidato
+        )
 
+        # Enviar correo
+        if votante.email_usuario:
+            send_mail(
+                subject='Confirmación de voto',
+                message=f'Hola {votante.nombres_usuario}, tu voto se registró con éxito.',
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[votante.email_usuario],
+                fail_silently=False,
+            )
 
+        # Cerrar sesión
+        request.session.flush()
+
+        return JsonResponse({'success': True})
+
+    except Exception as e:
+        print("ERROR EN VOTACIÓN:", e)
+        return JsonResponse({
+            'success': False,
+            'message': 'Ocurrió un error al registrar tu voto. Inténtalo nuevamente.'
+        })
 # Vista para mostrar lista completa de candidatos (opcional)
 
 def no_autorizado(request):
