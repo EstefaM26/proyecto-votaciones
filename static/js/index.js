@@ -1,7 +1,8 @@
 // Variables globales
-let fechaInicioSeleccionada = null;
-let fechaFinSeleccionada = null;
-let flatpickrInstance = null;
+window.fechaInicioSeleccionada ??= null;
+window.fechaFinSeleccionada ??= null;
+window.flatpickrInstance ??= null;
+
 
 // Función para mostrar el modal
 function mostrarModalFechas() {
@@ -124,8 +125,6 @@ document.addEventListener('click', function(e) {
 });
 
 
-
-
 // aqui Cierra lo del modal
 
 
@@ -167,8 +166,6 @@ document.addEventListener('click', function(e) {
 //         }
 //     });
 // }
-
-
 
 function nuevoVotante() {
     console.log('Abriendo modal de nuevo votante');
@@ -234,17 +231,6 @@ function nuevoVotante() {
         }
     });
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 function enviarMensajeMasivo() {

@@ -1,3 +1,5 @@
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -36,6 +38,8 @@
 
     <!-- Flatpickr CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<link rel="stylesheet" href="{% static 'css/calendar.css' %}">
 <!-- Flatpickr JS -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
@@ -442,10 +446,9 @@
 
 </script>
  <!-- CALENDARIO -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
-<script src="{% static 'js/index.js' %}"></script>
-
+<!-- Scripts comunes a toda la app -->
+<script src="{% static 'js/main.js' %}"></script>  <!-- Tus scripts comunes -->
+{% block extra_js %}{% endblock %}  <!-- Espacio para scripts específicos de cada página -->
 </body>
 
 </html>
