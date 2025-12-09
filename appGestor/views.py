@@ -105,6 +105,8 @@ def logout_view(request):
 
 @role_required(['bienestar'])
 @csrf_exempt
+
+
 def gestor(request):
     if not request.session.get('is_authenticated'):
         return redirect(login)

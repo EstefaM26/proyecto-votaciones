@@ -5,12 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENA - Sistema Electoral | Panel de Administrador</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+   
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
     <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
+
     
     <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
@@ -209,20 +210,32 @@
               <p class="text-sm font-medium text-gray-700">Importar Votantes</p>
          </a>
                     <button
-                        class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-                        onclick="fechaVotacion()">
-                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-2">
-                            <i class="fas fa-clock text-yellow-500 text-xl0"></i>
-                        </div>
-                        <p class="text-sm font-medium text-gray-700">Añadir Fecha votaciones</p>
-                    </button>
-                    <script type="text/template" id="form-fecha-votacion-template">
-                        <form id="form-fecha-swal">
-                            {% csrf_token %}
-                            <input type="hidden" name="form_type" value="fecha">
-                            {{ FechaVotacion.as_p }}
-                        </form>
-                    </script>
+                       class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                       onclick="mostrarModalFechas()">
+                       <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-2">
+                           <i class="fas fa-clock text-yellow-500 text-xl"></i>
+                       </div>
+                       <p class="text-sm font-medium text-gray-700">Añadir Fecha votaciones</p>
+                   </button>
+
+
+            {% comment %} <script type="text/template" id="form-fecha-votacion-template">
+                 <form id="form-fecha-swal">
+                    {% csrf_token %}
+                        <input type="hidden" name="form_type" value="fecha">
+                ©  <div class="form-group mb-4">
+                     {{ FechaVotacion.fecha_inicio.label_tag }}
+                     {{ FechaVotacion.fecha_inicio }}
+                     </div>
+
+                     <div class="form-group mb-4">
+                     {{ FechaVotacion.fecha_fin.label_tag }}
+                     {{ FechaVotacion.fecha_fin }}
+                    </div>
+                </form>
+            </script> {% endcomment %}
+
+
                 </div>
             </div>
             <!-- Footer -->
@@ -247,6 +260,70 @@
     {% endfor %}
     {% endif %}
     <script src="{% static 'js/index.js' %}"></script>
-</body>
 
-</html>
+ <!-- para nuevo modal -->
+
+<!-- Template del Modal de Fechas -->
+<template id="modal-fechas-template">
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl h-[40vh] overflow-y-auto">  <!-- modal-->
+            <!-- Encabezado -->
+            <div class="bg-gradient-to-r from-green-500 to-green-600 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold text-white">Configurar Fechas de Votación</h3>
+                    <button onclick="cerrarModal()" class="text-white hover:text-gray-200">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Contenido -->
+            <form id="form-fechas-votacion">
+    <div class="space-y-2 text-center m-10">
+                <label class="block text-sm font-medium text-gray-700">Rango de Fechas</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="far fa-calendar-alt text-gray-400"></i>
+                    </div>
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+                    <input type="text" id="rango-fechas" name="rango_fechas" class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Selecciona un rango de fechas" readonly>
+                    <input type="hidden" name="fecha_inicio" id="fecha_inicio">
+                    <input type="hidden" name="fecha_fin" id="fecha_fin">
+                </div>
+            </div>
+                    
+                    <div class="flex justify-center space-x-6 pt-6 pb-4 border-t border-gray-100">
+                        <button 
+                            type="button" 
+                            onclick="cerrarModal()"
+                            class="px-5 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button 
+                            type="submit" 
+                            class="px-6 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white text-sm font-medium rounded-md hover:from-green-600 hover:to-green-700 transition-colors shadow-sm"
+                        >
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</template>
+   
+{% block extra_js %}
+<!-- Scripts específicos del gestor -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+<script src="{% static 'js/index.js' %}"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+{% endblock %}
+
+
+</body>
+</html>y

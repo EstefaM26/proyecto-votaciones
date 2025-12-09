@@ -6,12 +6,20 @@ class FechaVotacionForm(forms.ModelForm):
         model = FechaVotacion
         fields = ['fecha_inicio', 'fecha_fin']
         widgets = {
-            'fecha_inicio': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
-            'fecha_fin': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
-        }
-        labels = {
-            'fecha_inicio': 'Fecha de Inicio',
-            'fecha_fin': 'Fecha de Fin',
+            'fecha_inicio': forms.DateTimeInput(attrs={
+                'type': 'datetime-local',
+                'class': 'border border-gray-300 rounded px-3 py-2 w-full'
+            }),
+            'fecha_fin': forms.DateTimeInput(attrs={
+                'type': 'datetime-local',
+                'class': 'border border-gray-300 rounded px-3 py-2 w-full'
+            }),
+            
+            'fecha_inicio': forms.DateTimeInput(attrs={
+                'type': 'datetime-local',
+                'placeholder': 'Fecha de inicio'
+            }),
+
         }
 
 class UsuarioForm(forms.ModelForm):
