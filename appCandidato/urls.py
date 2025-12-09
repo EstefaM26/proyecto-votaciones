@@ -10,7 +10,7 @@ urlpatterns = [
     
     
 
-    path('detalle-candidato/<int:id>/', views.detalles_candidato, name='detalles_candidato'),
+    path('detalle-candidato/<int:idCandidato>/', views.detalles_candidato, name='detalles_candidato'),
     path('volver-candidato/', views.volver_candidato, name='volver_candidato'),
     
     

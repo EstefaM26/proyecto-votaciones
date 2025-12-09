@@ -116,6 +116,7 @@ class Candidato(models.Model):
     fin_postulacion = models.DateTimeField()
     foto = models.FileField(upload_to='fotos_candidatos/', null=True, blank=True)
     vacante = models.ForeignKey(Postulacion, on_delete=models.CASCADE, null=True, blank=True)
+    video = models.FileField(upload_to='videos_candidatos/', null=True, blank=True)
 
     # 🔥 Nuevo: cualidades como array JSON
     cualidades = models.JSONField(default=list, blank=True)

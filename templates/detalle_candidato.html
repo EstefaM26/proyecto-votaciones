@@ -102,34 +102,43 @@
             <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in">
                 Conoce a {{candidato.usuario.nombres_usuario}}
             </h2>
+    </section>
 
-            {% for propuesta in candidato.propuestas.all %}
-                <div>
-                    {% if propuesta.video %}
-                    <div class="video-container mb-6">
+    <section id="video_presentacion" class="py-10 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">
+                Video de Presentación
+            </h2>
 
-                        {# Si es YouTube #}
-                        {% if 'youtube.com' in propuesta.video.url or 'youtu.be' in propuesta.video.url %}
-                            <iframe src="{{ propuesta.video.url }}" frameborder="0" allowfullscreen></iframe>
-
-                        {# Si es un archivo subido (mp4) #}
-                        {% else %}
-                            <video controls class="w-full">
-                                <source src="{{ propuesta.video.url }}" type="video/mp4">
-                                Tu navegador no soporta el elemento video.
-                            </video>
-                        {% endif %}
-
-                    </div>
-
+            <div class="max-w-4xl mx-auto">
+                
+                {% if candidato.video %}
+                
+               
+                
+                <div class="video-container mb-6 rounded-xl overflow-hidden shadow-2xl  border-green-200">
+                    
+                    {# Si el campo es una URL de YouTube #}
+                    {% if 'youtube.com' in candidato.video|default:'' or 'youtu.be' in candidato.video|default:'' %}
+                        <iframe width="100%" height="450" src="{{ candidato.video }}" frameborder="0" allowfullscreen></iframe>
+                    
+                    {# Si es un archivo subido (FileField) #}
                     {% else %}
-
-                    <p>{{ propuesta.descripcion }}</p>
-
+                        <video controls class="w-full">
+                            <source src="{{ candidato.video.url }}" type="video/mp4">
+                            Tu navegador no soporta el elemento video.
+                        </video>
                     {% endif %}
                 </div>
-                {% endfor %}
-            </section>
+                {% else %}
+                <p class="text-center text-gray-600 p-6 border rounded-lg max-w-sm mx-auto">
+                    Este candidato aún no ha subido un video de presentación.
+                </p>
+                {% endif %}
+
+            </div>
+        </div>
+    </section>
             
             <!--<div class="max-w-4xl mx-auto">
                 <div class="bg-gradient-to-br from-green-50 to-blue-50 rounded-2xl p-8 md:p-12 mb-12 fade-in">
@@ -155,77 +164,61 @@
                 
                 
 
-    <section>
-                <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in mt-10">
-                    Mis Cualidades
-                </h2>
+    <section id="qualities" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in mt-10">
+               🌟 Mis Cualidades
+            </h2>
 
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 fade-in">
-                    {% for cualidad in cualidades %}
-                    <div class="bg-white rounded-xl p-6 shadow-lg card-hover border border-gray-100">
-                        <div class="text-4xl mb-4">{{ cualidad.emoji }}</div>
-                        <h4 class="text-xl font-semibold mb-3 text-gray-800">{{ cualidad.nombre_cualidad }}</h4>
-                        
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto fade-in">
+                
+                {% comment %} 
+                *** CORRECCIÓN CLAVE ***: Iteramos sobre el campo JSON 'candidato.cualidades'
+                y usamos el texto de la cualidad (cualidad_txt)
+                {% endcomment %}
+                {% for cualidad_txt in candidato.cualidades %}
+                <div class="bg-white rounded-xl p-6 shadow-lg card-hover border border-gray-100 text-center">
+                    <div class="text-4xl mb-4">
+                        {% if forloop.counter == 1 %} 
+                        {% elif forloop.counter == 2 %} 
+                        {% elif forloop.counter == 3 %} 
+                        {% else %} 
+                        {% endif %}
                     </div>
-                    {% empty %}
-                    <div class="bg-white rounded-xl p-6 shadow-lg card-hover border border-gray-100">
-                        <div class="text-4xl mb-4">📢</div>
-                        <h4 class="text-xl font-semibold mb-3 text-gray-800">Responsable</h4>
-                        <p class="text-gray-600">Me comprometo en cumplir mis objetivos</p>
-                    </div>
-                    <div class="bg-white rounded-xl p-6 shadow-lg card-hover border border-gray-100">
-                        <div class="text-4xl mb-4">🤝</div>
-                        <h4 class="text-xl font-semibold mb-3 text-gray-800">Colaborativo</h4>
-                        <p class="text-gray-600">Trabajo en equipo para lograr mejores resultados</p>
-                    </div>
-                    <div class="bg-white rounded-xl p-6 shadow-lg card-hover border border-gray-100">
-                        <div class="text-4xl mb-4">💡</div>
-                        <h4 class="text-xl font-semibold mb-3 text-gray-800">Innovador</h4>
-                        <p class="text-gray-600">Propongo soluciones creativas y efectivas</p>
-                    </div>
-                    {% endfor %}
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800">Cualidad {{ forloop.counter }}</h4>
+                    <p class="text-gray-600 font-medium">{{ cualidad_txt }}</p>
                 </div>
+                {% empty %}
+                {% endfor %}
             </div>
-        </div>
+        </div> 
     </section>
 
     
     <section id="proposals" class="py-20 bg-gray-50 mt-10">
         <div class="container mx-auto px-4">
-            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in">
-                Mis Propuestas
+            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in mt-4">
+               📢  Mis Propuestas 
             </h2>
-            
-            <div class="max-w-6xl mx-auto">
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {% for propuesta in propuestas %}
-                    <div class="bg-white rounded-xl overflow-hidden shadow-lg card-hover border border-gray-100 fade-in">
-                        <div class="p-6">
-                            <div class="text-4xl mb-4">{{ propuesta.emoji }}</div>
-                            <h3 class="text-xl font-semibold mb-3 text-gray-800">{{ propuesta.titulo }}</h3>
-                            <p class="text-gray-600 mb-4">{{ propuesta.descripcion }}</p>
-                            
-                           
-                            
-                            {% if propuesta.descripcion_completa %}
-                            <button onclick="openProposalDetails('{{ propuesta.id }}')" 
-                                    class="w-full border border-green-600 text-green-600 py-2 px-4 rounded-lg hover:bg-green-50 transition-all">
-                                <i class="fas fa-info-circle mr-2"></i>
-                                Ver Detalles
-                            </button>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto fade-in">
+                    
+                {% for propuesta in candidato.propuestas %} 
+                <div class=" bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100 fade-in text-center 
+                        transition-all duration-300 transform hover:shadow-2xl hover:scale-[1.02]">
+                    <div class="p-6">
+                        <div class="text-4xl mb-4">
+                            {% if forloop.counter == 1 %} 
+                            {% elif forloop.counter == 2 %} 
+                            {% elif forloop.counter == 3 %} 
+                            {% else %} 
                             {% endif %}
                         </div>
+                            
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800">{{ propuesta.titulo }}</h3>
+                        <p class="text-gray-600 mb-4">{{ propuesta.descripcion }}</p>
                     </div>
-                    {% empty %}
-                    <div class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100 fade-in col-span-full">
-                        <div class="p-8 text-center">
-                            <div class="text-6xl mb-4">📋</div>
-                            <h3 class="text-2xl font-semibold mb-3 text-gray-800">Propuestas en desarrollo</h3>
-                            <p class="text-gray-600">Las propuestas detalladas se publicarán próximamente. ¡Mantente atento!</p>
-                        </div>
-                    </div>
-                    {% endfor %}
                 </div>
+                {% endfor %}         
             </div>
         </div>
     </section>

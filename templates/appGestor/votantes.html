@@ -13,9 +13,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
     <meta name="csrf-token" content="{{ csrf_token }}">
-    
-    
-
 </head>
 
 <body class="bg-gray-100 min-h-screen flex flex-col md:flex-row">
@@ -34,7 +31,7 @@
                     </div>
                     <div class="ml-3">
                         <p class="text-sm text-yellow-700">
-                            <strong>Información importante:</strong> Revisa cuidadosamente el usuario que modificaras.
+                            <strong>Información importante:</strong> Revisa cuidadosamente el usuario que modificarás.
                         </p>
                     </div>
                 </div>
@@ -112,85 +109,127 @@
                     {% endif %}
                 </div>
         </main>
-        <!-- Footer -->
         {% include 'components/footer.html' %}
     </div>
 
-   <!-- Modal estilo SweetAlert -->
-<div id="modalCandidato" class="fixed inset-0 bg-black bg-opacity-40 hidden z-50 flex items-center justify-center">
-  <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-8 text-center relative transform scale-95 opacity-0 transition-all duration-200">
+   <div id="modalCandidato" class="fixed inset-0 bg-black bg-opacity-40 hidden z-50 overflow-y-auto">
+  
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg relative transform scale-95 opacity-0 transition-all duration-200 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col max-h-[95vh]">
     
-    
+    <div class="pb-5 border-b border-gray-200 mb-4 px-8 pt-8 text-center flex-shrink-0">
+        <h1 class="text-2xl font-bold text-gray-900">
+            <i class="fas fa-user text-green-600"></i> Registrar Candidato
+        </h1>
+        <p class="text-sm text-gray-600 mt-2">Completa la información del candidato seleccionado</p>
+    </div>
 
-  <div class="pb-5 border-b border-gray-200 mb-6 text-center">
-            <h1 class="text-2xl font-bold text-gray-900">
-                <i class="fas fa-user text-green-600"></i> Registrar Candidato
-            </h1>
-            <p class="text-sm text-gray-600 mt-2">Completa la información del candidato seleccionado</p>
-        </div>
+    <div class="px-8 h-full overflow-y-auto">
+        <form id="formCandidato" method="POST" enctype="multipart/form-data" class="space-y-4 text-left">
+          {% csrf_token %}
+          <input type="hidden" name="idUsuario" id="idUsuarioSeleccionado">
 
-    <!-- Formulario -->
-    <form id="formCandidato" method="POST" enctype="multipart/form-data" class="space-y-4 text-left">
-      {% csrf_token %}
-      <input type="hidden" name="idUsuario" id="idUsuarioSeleccionado">
+          <div class="border border-gray-300 rounded-lg p-4 bg-gray-50">
+            <label class="block text-lg font-bold text-gray-700 mb-2 text-center">Propuestas *</label>
+            
+            <div id="propuestas-container" class="space-y-3">
+                
+                <div data-index="1">
+                    <label for="propuesta_txt_1" class="block text-sm font-medium text-gray-700 mb-1">Propuesta 1 </label>
+                    <textarea name="propuesta_txt_1" id="propuesta_txt_1" rows="2" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required></textarea>
+                </div>
+                <div data-index="2">
+                    <label for="propuesta_txt_2" class="block text-sm font-medium text-gray-700 mb-1">Propuesta 2</label>
+                    <textarea name="propuesta_txt_2" id="propuesta_txt_2" rows="2" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required></textarea>
+                </div>
+                <div data-index="3">
+                    <label for="propuesta_txt_3" class="block text-sm font-medium text-gray-700 mb-1">Propuesta 3</label>
+                    <textarea name="propuesta_txt_3" id="propuesta_txt_3" rows="2" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required></textarea>
+                </div>
+            </div>
 
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Propuesta *</label>
-        <textarea name="propuesta" id="propuesta" rows="3" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500"></textarea>
-      </div>
+            <div class="mt-4 flex justify-center space-x-4">
+              <button type="button" onclick="agregarPropuesta()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
+                <i class="fas fa-plus"></i>
+                
+              </button>
+              <button type="button" onclick="removerPropuesta()" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
+                <i class="fas fa-minus"></i>
+                
+              </button>
+            </div>
+          </div>
+          
+          <div class="border border-gray-300 rounded-lg p-4 bg-gray-50">
+              <label class="block text-lg font-bold text-gray-700 mb-2 text-center">Cualidades *</label>
+              <div id="cualidades-container" class="space-y-3">
+                  <div data-index="1">
+                      <label for="cualidad_txt_1" class="block text-sm font-medium text-gray-700 mb-1">Cualidad 1</label>
+                      <input type="text" name="cualidad_txt_1" id="cualidad_txt_1" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required>
+                  </div>
+                  <div data-index="2">
+                      <label for="cualidad_txt_2" class="block text-sm font-medium text-gray-700 mb-1">Cualidad 2</label>
+                      <input type="text" name="cualidad_txt_2" id="cualidad_txt_2" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required>
+                  </div>
+                  <div data-index="3">
+                      <label for="cualidad_txt_3" class="block text-sm font-medium text-gray-700 mb-1">Cualidad 3</label>
+                      <input type="text" name="cualidad_txt_3" id="cualidad_txt_3" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required>
+                  </div>
+              </div>
+              <div class="mt-4 flex justify-center space-x-4">
+                <button type="button" onclick="agregarCualidad()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
+                    <i class="fas fa-plus"></i>
+                    
+                </button>
+                <button type="button" onclick="removerCualidad()" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
+                    <i class="fas fa-minus"></i>
+                    
+                </button>
+              </div>
+          </div>
 
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Cualidades *</label>
-        <textarea name="cualidades" id="cualidades" rows="3" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500"></textarea>
-      </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Foto *</label>
+            <input type="file" name="foto" id="fotoInput" accept="image/*" class="w-full border border-gray-300 rounded-lg p-2" required>
+            <img id="previewFoto" src="#" alt="Previsualización" class="hidden w-32 h-32 mt-2 rounded-full object-cover border mx-auto">
+          </div>
 
-       
-
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Foto *</label>
-        <input type="file" name="foto" id="fotoInput" accept="image/*" class="w-full border border-gray-300 rounded-lg p-2">
-        <img id="previewFoto" src="#" alt="Previsualización" class="hidden w-32 h-32 mt-2 rounded-full object-cover border mx-auto">
-      </div>
-
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Video (opcional)</label>
-        <input type="file" name="video" id="videoInput" accept="video/*" class="w-full border border-gray-300 rounded-lg p-2">
-        <video id="previewVideo" controls class="hidden w-full mt-2 rounded-lg max-h-64"></video>
-      </div>
-
-      <div class="flex justify-center space-x-3 pt-4">
-        <button type="submit" class="bg-green-600 hover:bg-green-800 text-white font-semibold px-6 py-2 rounded-lg">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Video *</label>
+            <input type="file" name="video" id="videoInput" accept="video/*" class="w-full border border-gray-300 rounded-lg p-2">
+            
+            {# 🟢 ELEMENTO DE PREVISUALIZACIÓN DE VIDEO #}
+            <video id="previewVideo" class="hidden w-full h-auto mt-2 rounded-lg border object-cover mx-auto" controls></video>
+          </div>
+          
+        </form>
+    </div>
+    <div class="px-8 pt-4 pb-8 border-t border-gray-200 mt-4 bg-white flex-shrink-0">
+      <div class="flex justify-center space-x-3">
+        <button type="submit" form="formCandidato" class="bg-green-600 hover:bg-green-800 text-white font-semibold px-6 py-2 rounded-lg">
           Sí, confirmar
         </button>
-        <button onclick="confirmarVolverCandidato()" type="button" id="cerrarModalBtn" class="bg-gray-400 hover:bg-gray-500 text-white font-semibold px-6 py-2 rounded-lg">
+        <button type="button" id="cerrarModalBtn" class="bg-gray-400 hover:bg-gray-500 text-white font-semibold px-6 py-2 rounded-lg">
           Cancelar
         </button>
-        
       </div>
-    </form>
+    </div>
+
   </div>
 </div>
 
 
-
-
-
-
-
 <script>
-  console.log("URL fetch:", "{% url 'appCandidato:volver_candidato' %}");
-
-// --- Abrir / cerrar modal ---
-function volverCandidato(idUsuario) {
-  console.log("VOLVER CANDIDATO → id:", idUsuario);
-  document.getElementById("idUsuarioSeleccionado").value = idUsuario;
-  abrirModal();
-}
-
+// --- Variables Globales ---
 const modal = document.getElementById("modalCandidato");
-const modalBox = modal.querySelector("div");
+const modalBox = modal.querySelector(".bg-white"); 
+const form = document.getElementById("formCandidato");
 
-function abrirModal() {
+let propuesta_count = 3; 
+let cualidad_count = 3;
+
+// --- Funciones de Apertura / Cierre ---
+function volverCandidato(idUsuario) {
+  document.getElementById("idUsuarioSeleccionado").value = idUsuario;
   modal.classList.remove("hidden");
   setTimeout(() => {
     modalBox.classList.remove("scale-95", "opacity-0");
@@ -204,9 +243,13 @@ function cerrarModal() {
 }
 
 document.getElementById("cerrarModalBtn").addEventListener("click", cerrarModal);
-window.addEventListener("click", (e) => { if (e.target === modal) cerrarModal(); });
+window.addEventListener("click", (e) => { 
+    if (e.target === modal) cerrarModal(); 
+});
 
-// --- Preview imagen ---
+// --- Previews de archivos ---
+
+// Foto Preview
 document.getElementById("fotoInput").addEventListener("change", e => {
   const file = e.target.files[0];
   const preview = document.getElementById("previewFoto");
@@ -218,55 +261,197 @@ document.getElementById("fotoInput").addEventListener("change", e => {
   }
 });
 
-// --- Preview video ---
+// 🟢 VIDEO Preview (NUEVA FUNCIÓN)
 document.getElementById("videoInput").addEventListener("change", e => {
   const file = e.target.files[0];
   const preview = document.getElementById("previewVideo");
   if (file) {
     preview.src = URL.createObjectURL(file);
     preview.classList.remove("hidden");
+    preview.load(); // Asegura que el video se cargue
   } else {
     preview.classList.add("hidden");
+    preview.src = ""; // Limpiar el src
   }
 });
 
-// --- VALIDACIÓN DE FORMULARIO ---
-document.getElementById("formCandidato").addEventListener("submit", (e) => {
+
+// --- LÓGICA DE PROPUESTAS DINÁMICAS ---
+
+function agregarPropuesta() {
+    propuesta_count++;
+    const container = document.getElementById('propuestas-container'); 
+    
+    const nuevaPropuestaDiv = document.createElement('div');
+    nuevaPropuestaDiv.setAttribute('data-index', propuesta_count);
+    nuevaPropuestaDiv.className = 'mt-3 pt-3 border-t border-dashed border-gray-300';
+    nuevaPropuestaDiv.innerHTML = `
+        <label for="propuesta_txt_${propuesta_count}" class="block text-sm font-medium text-gray-700 mb-1">
+            Propuesta ${propuesta_count}
+        </label>
+        <div class="flex space-x-2">
+            <textarea name="propuesta_txt_${propuesta_count}" id="propuesta_txt_${propuesta_count}" 
+                      rows="2" placeholder="Escribe tu propuesta (mínimo 10 caracteres)"
+                      class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" 
+                      required></textarea>
+            
+            <button type="button" onclick="this.closest('div[data-index]').remove();" 
+                    title="Eliminar esta propuesta"
+                    class="h-8 w-8 mt-1 flex-shrink-0 bg-red-400 hover:bg-red-500 text-white rounded-full flex items-center justify-center">
+                <i class="fas fa-times text-xs"></i>
+            </button>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">Este campo se enviará como Propuesta ${propuesta_count}.</p>
+    `;
+    
+    container.appendChild(nuevaPropuestaDiv);
+    document.getElementById(`propuesta_txt_${propuesta_count}`).focus();
+}
+
+function removerPropuesta() {
+    if (propuesta_count > 3) {
+        const container = document.getElementById('propuestas-container');
+        const ultimaPropuesta = container.querySelector(`div[data-index="${propuesta_count}"]`);
+        
+        if (ultimaPropuesta) {
+            ultimaPropuesta.remove();
+            propuesta_count--; 
+        }
+    } else {
+        Swal.fire({
+            icon: 'info',
+            title: 'Límite mínimo',
+            text: 'Debes mantener al menos 3 propuestas para registrar al candidato.'
+        });
+    }
+}
+
+
+// --- LÓGICA DE CUALIDADES DINÁMICAS ---
+
+function agregarCualidad() {
+    cualidad_count++;
+    const container = document.getElementById('cualidades-container'); 
+
+    const nuevaCualidadDiv = document.createElement('div');
+    nuevaCualidadDiv.setAttribute('data-index', cualidad_count);
+    nuevaCualidadDiv.className = 'mt-3 pt-3 border-t border-dashed border-gray-300';
+    nuevaCualidadDiv.innerHTML = `
+        <label for="cualidad_txt_${cualidad_count}" class="block text-sm font-medium text-gray-700 mb-1">
+            Cualidad ${cualidad_count}
+        </label>
+        <div class="flex space-x-2">
+            <input type="text" name="cualidad_txt_${cualidad_count}" id="cualidad_txt_${cualidad_count}" 
+                  placeholder="Escribe tu cualidad (mínimo 5 caracteres)"
+                  class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" 
+                  required>
+            
+            <button type="button" onclick="this.closest('div[data-index]').remove();" 
+                    title="Eliminar esta cualidad"
+                    class="h-8 w-8 mt-1 flex-shrink-0 bg-red-400 hover:bg-red-500 text-white rounded-full flex items-center justify-center">
+                <i class="fas fa-times text-xs"></i>
+            </button>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">Este campo se enviará como Cualidad ${cualidad_count}.</p>
+    `;
+
+    container.appendChild(nuevaCualidadDiv);
+    document.getElementById(`cualidad_txt_${cualidad_count}`).focus();
+}
+
+function removerCualidad() {
+    if (cualidad_count > 3) {
+        const container = document.getElementById('cualidades-container');
+        const ultimaCualidad = container.querySelector(`div[data-index="${cualidad_count}"]`);
+        
+        if (ultimaCualidad) {
+            ultimaCualidad.remove();
+            cualidad_count--; 
+        }
+    } else {
+        Swal.fire({
+            icon: 'info',
+            title: 'Límite mínimo',
+            text: 'Debes mantener al menos 3 cualidades para registrar al candidato.'
+        });
+    }
+}
+
+
+// --- VALIDACIÓN Y ENVÍO DEL FORMULARIO ---
+form.addEventListener("submit", (e) => {
   e.preventDefault();
 
-  const propuesta = document.getElementById("propuesta");
-  const cualidades = document.getElementById("cualidades");
+  const submitButton = document.querySelector('button[form="formCandidato"][type="submit"]');
+
+  const propuestasInputs = Array.from(document.querySelectorAll('textarea[name^="propuesta_txt_"]'));
+  const cualidadesInputs = Array.from(document.querySelectorAll('input[name^="cualidad_txt_"]')); 
+  
   const foto = document.getElementById("fotoInput");
   const video = document.getElementById("videoInput");
   const errores = [];
+  
+  let propuestasValidas = 0;
+  let cualidadesValidas = 0;
 
-  // Quitar estilos previos
-  [propuesta, cualidades, foto, video].forEach(el => {
+  // Limpiar estilos previos
+  [...propuestasInputs, ...cualidadesInputs, foto, video].forEach(el => {
     el.classList.remove("border-red-500", "border-green-500");
   });
 
-  // Validaciones
-  if (propuesta.value.trim().length < 10) {
-    errores.push("La propuesta debe tener mínimo 10 caracteres.");
-    propuesta.classList.add("border-red-500");
-  } else propuesta.classList.add("border-green-500");
+  // VALIDAR PROPUESTAS
+  propuestasInputs.forEach(propuesta => {
+      const isInitial = propuesta.id === 'propuesta_txt_1' || propuesta.id === 'propuesta_txt_2' || propuesta.id === 'propuesta_txt_3';
+      const value = propuesta.value.trim();
 
-  if (cualidades.value.trim().length < 10) {
-    errores.push("Las cualidades deben tener mínimo 10 caracteres.");
-    cualidades.classList.add("border-red-500");
-  } else cualidades.classList.add("border-green-500");
+      if (value.length > 0) {
+          if (value.length < 10) {
+              propuesta.classList.add("border-red-500");
+          } else {
+              propuesta.classList.add("border-green-500");
+              propuestasValidas++;
+          }
+      } else if (isInitial) {
+          propuesta.classList.add("border-red-500");
+      }
+  });
 
+  if (propuestasValidas < 3) {
+      errores.push("Debes enviar y describir al menos 3 propuestas válidas (mínimo 10 caracteres c/u).");
+  }
+  
+  // VALIDAR CUALIDADES
+  cualidadesInputs.forEach(cualidad => {
+    const isInitial = cualidad.id === 'cualidad_txt_1' || cualidad.id === 'cualidad_txt_2' || cualidad.id === 'cualidad_txt_3';
+    const value = cualidad.value.trim();
+    
+    if (value.length > 0) { 
+        if (value.length < 5) {
+              cualidad.classList.add("border-red-500");
+        } else {
+            cualidad.classList.add("border-green-500");
+            cualidadesValidas++;
+        } 
+    
+    } else if (isInitial) {
+        cualidad.classList.add("border-red-500");
+    }
+  });
+
+  if (cualidadesValidas < 3) {
+      errores.push("Debes enviar al menos 3 cualidades válidas (mínimo 5 caracteres c/u).");
+  }
+
+  // VALIDACIONES RESTANTES
   if (!foto.files.length) {
     errores.push("Debes subir una foto del candidato.");
     foto.classList.add("border-red-500");
   } else foto.classList.add("border-green-500");
+  
+  if (video.files.length) video.classList.add("border-green-500");
 
-  if (!video.files.length) {
-    errores.push("Debes subir un video del candidato.");
-    video.classList.add("border-red-500");
-  } else video.classList.add("border-green-500");
 
-  // Mostrar errores
+  // Mostrar errores y detener
   if (errores.length > 0) {
     Swal.fire({
       icon: "error",
@@ -275,8 +460,17 @@ document.getElementById("formCandidato").addEventListener("submit", (e) => {
     });
     return;
   }
+  
+  // ENVÍO AJAX
+  if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Enviando...';
+  } else {
+      console.error("Botón de envío no encontrado. El formulario no puede continuar.");
+      return; 
+  }
 
-  // 🟢 ENVÍO FINAL DEL FORMULARIO
+
   const formData = new FormData(e.target);
   const csrftoken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
 
@@ -285,7 +479,16 @@ document.getElementById("formCandidato").addEventListener("submit", (e) => {
     headers: { "X-CSRFToken": csrftoken },
     body: formData,
   })
-  .then(res => res.json())
+  .then(res => {
+     if (submitButton) {
+         submitButton.disabled = false;
+         submitButton.textContent = 'Sí, confirmar';
+     }
+     if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+     }
+     return res.json();
+  })
   .then(data => {
     if (data.ok) {
       Swal.fire("¡Candidato registrado!", data.msg, "success")
@@ -294,18 +497,17 @@ document.getElementById("formCandidato").addEventListener("submit", (e) => {
       Swal.fire("Error", data.msg, "error");
     }
   })
-  .catch(() => {
-    Swal.fire("Error", "No se pudo comunicar con el servidor.", "error");
+  .catch((error) => {
+    console.error(error);
+    if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Sí, confirmar';
+    }
+    Swal.fire("Error", `No se pudo comunicar con el servidor o hubo un error en la respuesta. Detalle: ${error.message}`, "error");
   });
 
 });
-
-
 </script>
-
-<script src="{% static 'js/index.js' %}"></script>
-
 
 </body>
 </html>
-
