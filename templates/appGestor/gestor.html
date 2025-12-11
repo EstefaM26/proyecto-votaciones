@@ -6,29 +6,52 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENA - Sistema Electoral | Panel de Administrador</title>
    
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
     <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
 
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
     
     <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
-<body class="bg-gray-100 min-h-screen flex flex-col md:flex-row">
+<body class="bg-gray-100 dark:bg-black min-h-screen flex flex-col md:flex-row transition-colors duration-300">
+    
+    <button id="theme-toggle" type="button" 
+        class="fixed bottom-6 right-6 p-3 rounded-full shadow-lg z-[9999] 
+               bg-gray-300 text-gray-800 hover:bg-gray-400 
+               dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition-colors">
+        <i id="theme-icon" class="fas fa-moon"></i>
+    </button>
     {% include 'components/menu.html' %}
+    
     <div class="flex-1 overflow-x-hidden overflow-y-auto">
         {% include 'components/header.html' %}
         <main class="p-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-                <div class="bg-white rounded-lg shadow-sm p-6 card">
+                
+                <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6 card dark:text-gray-100">
                     <div class="flex items-center">
                         <div class="p-3 rounded-full bg-green-100 mr-4">
                             <i class="fas fa-user-tie text-green-500 text-xl"></i>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-gray-600">Total Candidatos</p>
-                            <p class="text-2xl font-bold text-gray-900">{{candidatos}}</p>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Candidatos</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{candidatos}}</p>
                         </div>
                     </div>
                     <div class="mt-4">
@@ -36,18 +59,19 @@
                             <span class="text-green-500 text-sm font-medium flex items-center">
                                 <i class="fas fa-arrow-up mr-1"></i> 25%
                             </span>
-                            <span class="text-gray-500 text-sm ml-2">respecto a la elección anterior</span>
+                            <span class="text-gray-500 dark:text-gray-400 text-sm ml-2">respecto a la elección anterior</span>
                         </div>
                     </div>
                 </div>
-                <div class="bg-white rounded-lg shadow-sm p-6 card">
+                
+                <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6 card dark:text-gray-100">
                     <div class="flex items-center">
                         <div class="p-3 rounded-full bg-blue-100 mr-4">
                             <i class="fas fa-users text-blue-500 text-xl"></i>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-gray-600">Votantes Registrados</p>
-                            <p class="text-2xl font-bold text-gray-900">{{votantes}}</p>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Votantes Registrados</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{votantes}}</p>
                         </div>
                     </div>
                     <div class="mt-4">
@@ -55,18 +79,19 @@
                             <span class="text-green-500 text-sm font-medium flex items-center">
                                 <i class="fas fa-arrow-up mr-1"></i> 12%
                             </span>
-                            <span class="text-gray-500 text-sm ml-2">más que el periodo anterior</span>
+                            <span class="text-gray-500 dark:text-gray-400 text-sm ml-2">más que el periodo anterior</span>
                         </div>
                     </div>
                 </div>
-                <div class="bg-white rounded-lg shadow-sm p-6 card">
+                
+                <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6 card dark:text-gray-100">
                     <div class="flex items-center">
                         <div class="p-3 rounded-full bg-purple-100 mr-4">
                             <i class="fas fa-vote-yea text-purple-500 text-xl"></i>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-gray-600">Votos Realizados</p>
-                            <p class="text-2xl font-bold text-gray-900">{{votos}}</p>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Votos Realizados</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{votos}}</p>
                         </div>
                     </div>
                     <div class="mt-4">
@@ -74,18 +99,19 @@
                             <span class="text-green-500 text-sm font-medium flex items-center">
                                 <i class="fas fa-arrow-up mr-1"></i> 38.6%
                             </span>
-                            <span class="text-gray-500 text-sm ml-2">de participación</span>
+                            <span class="text-gray-500 dark:text-gray-400 text-sm ml-2">de participación</span>
                         </div>
                     </div>
                 </div>
-                <div class="bg-white rounded-lg shadow-sm p-6 card">
+                
+                <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6 card dark:text-gray-100">
                     <div class="flex items-center">
                         <div class="p-3 rounded-full bg-yellow-100 mr-4">
                             <i class="fas fa-clock text-yellow-500 text-xl"></i>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-gray-600">Tiempo Restante</p>
-                            <p class="text-2xl font-bold text-gray-900">{{tiempo_restante}}</p>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Tiempo Restante</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{tiempo_restante}}</p>
                         </div>
                     </div>
                     <div class="mt-4">
@@ -93,107 +119,90 @@
                             <span class="text-red-500 text-sm font-medium flex items-center">
                                 <i class="fas fa-calendar-day mr-1"></i> Finaliza:
                             </span>
-                            <span class="text-gray-500 text-sm ml-2">{{ ultima_fecha.fecha_fin|date:"j \\d\\e F, Y"}}</span>
+                            <span class="text-gray-500 dark:text-gray-400 text-sm ml-2">{{ ultima_fecha.fecha_fin|date:"j \\d\\e F, Y"}}</span>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="mt-6 bg-white rounded-lg shadow-sm p-6">
-                <h3 class="text-lg font-semibold text-gray-800 mb-4">Acciones Rápidas</h3>
+            
+            <div class="mt-6 bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">Acciones Rápidas</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                     <a href="{% url 'appGestor:votantes' %}" 
-          class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                     <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-2">
-                         <i class="fas fa-user-plus text-green-600"></i>
-                      </div>
-                    <p class="text-sm font-medium text-gray-700">Añadir Candidato</p>
-                </a>
+                    
+                    <a href="{% url 'appGestor:votantes' %}" 
+                        class="flex flex-col items-center justify-center p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 hover:dark:bg-gray-800 transition-colors">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-2">
+                            <i class="fas fa-user-plus text-green-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Añadir Candidato</p>
+                    </a>
                     <script type="text/template" id="form-nuevo-candidato-template">
                         <div class="mb-4">
-                            <input type="text" id="busqueda-doc" placeholder="Buscar por número de documento" class="border rounded px-3 py-2 w-64">
+                            <input type="text" id="busqueda-doc" placeholder="Buscar por número de documento" class="border rounded px-3 py-2 w-64 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100">
                             <button type="button" onclick="buscarUsuario()" class="bg-green-600 text-white px-4 py-2 rounded">Buscar</button>
                         </div>
                         <div id="resultado-busqueda"></div>
                     </script> 
-                      <button
-                        class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    
+                    <button
+                        class="flex flex-col items-center justify-center p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 hover:dark:bg-gray-800 transition-colors">
                         <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-2">
                             <i class="fas fa-download text-blue-600"></i>
                         </div>
-                        <p class="text-sm font-medium text-gray-700">Exportar Resultados</p>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Exportar Resultados</p>
                     </button>
+                    
                     <button onclick="enviarMensajeMasivo()" data-url="{% url 'appGestor:enviar_mensaje_masivo' %}" id="btnEnviarMensaje"
-                        class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        class="flex flex-col items-center justify-center p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 hover:dark:bg-gray-800 transition-colors">
                         <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-2">
                             <i class="fas fa-envelope text-purple-600"></i>
                         </div>
-                        <p class="text-sm font-medium text-gray-700">Enviar Notificación</p>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Enviar Notificación</p>
                     </button>
+                    
                     <button
-                        class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        class="flex flex-col items-center justify-center p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 hover:dark:bg-gray-800 transition-colors">
                         <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mb-2">
                             <i class="fas fa-chart-pie text-yellow-600"></i>
                         </div>
-                        <p class="text-sm font-medium text-gray-700">Generar Reportes</p>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Generar Reportes</p>
                     </button>
                 </div>
             </div>
-            <div class="mt-6 bg-white rounded-lg shadow-sm p-6">
-                <h3 class="text-lg font-semibold text-gray-800 mb-4">Otras Acciones</h3>
+            
+            <div class="mt-6 bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">Otras Acciones</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    
                     <button onclick="nuevoVotante()"
-                        class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        class="flex flex-col items-center justify-center p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 hover:dark:bg-gray-800 transition-colors">
                         <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-2">
                             <i class="fas fa-user-plus text-green-600"></i>
                         </div>
-                        <p class="text-sm font-medium text-gray-700">Añadir Votantes</p>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Añadir Votantes</p>
                     </button>
-                    <!-- Esto sí lo procesa Django -->
                     <script type="text/template" id="form-nuevo-votante-template">
                         <form id="form-nuevo-votante-swal" method="POST">
                             {% csrf_token %}
                             <input type="hidden" name="form_type" value="usuario">
-
+                            
+                            <style>
+                                #form-nuevo-votante-swal input, #form-nuevo-votante-swal select {
+                                    /* Aquí se aplicarían las clases oscuras a los inputs del formulario dinámico */
+                                    background-color: var(--swal2-input-background-color, #fff); /* Valor por defecto de Swal */
+                                    color: #000;
+                                }
+                                .dark #form-nuevo-votante-swal input, .dark #form-nuevo-votante-swal select {
+                                    background-color: #374151; /* gray-700 */
+                                    color: #f3f4f6; /* gray-100 */
+                                }
+                            </style>
+                            
                             <div class="form-group">
                                 {{ usuarioForm.nombres_usuario.label_tag }}
                                 {{ usuarioForm.nombres_usuario }}
                             </div>
-
-                            <div class="form-group">
-                                {{ usuarioForm.apellidos_usuario.label_tag }}
-                                {{ usuarioForm.apellidos_usuario }}
-                            </div>
-
-                            <div class="form-group">
-                                {{ usuarioForm.numero_documento.label_tag }}
-                                {{ usuarioForm.numero_documento }}
-                            </div>
-
-                            <div class="form-group">
-                                {{ usuarioForm.email_usuario.label_tag }}
-                                {{ usuarioForm.email_usuario }}
-                            </div>
-
-                            <div class="form-group">
-                                {{ usuarioForm.numero_celular.label_tag }}
-                                {{ usuarioForm.numero_celular }}
-                            </div>
-
-                            <div class="form-group">
-                                {{ usuarioForm.Estado.label_tag }}
-                                {{ usuarioForm.Estado }}
-                            </div>
-
-                            <div class="form-group">
-                                {{ usuarioForm.Ficha.label_tag }}
-                                {{ usuarioForm.Ficha }}
-                            </div>
-
-                            <div class="form-group">
-                                {{ usuarioForm.idTipoDocumento.label_tag }}
-                                {{ usuarioForm.idTipoDocumento }}
-                            </div>
-
+                            
                             <div class="form-group">
                                 {{ usuarioForm.rol.label_tag }}
                                 {{ usuarioForm.rol }}
@@ -202,50 +211,32 @@
                     </script>
 
 
-       <a href="{% url 'appGestor:importar_votantes' %}" 
-            class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-             <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-2">
-                 <i class="fas fa-file-import mr-2 text-black"></i>
-              </div>
-              <p class="text-sm font-medium text-gray-700">Importar Votantes</p>
-         </a>
+                    <a href="{% url 'appGestor:importar_votantes' %}" 
+                        class="flex flex-col items-center justify-center p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 hover:dark:bg-gray-800 transition-colors">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+                            <i class="fas fa-file-import mr-2 text-black dark:text-gray-900"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Importar Votantes</p>
+                    </a>
+                    
                     <button
-                       class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                       class="flex flex-col items-center justify-center p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 hover:dark:bg-gray-800 transition-colors"
                        onclick="mostrarModalFechas()">
                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-2">
                            <i class="fas fa-clock text-yellow-500 text-xl"></i>
                        </div>
-                       <p class="text-sm font-medium text-gray-700">Añadir Fecha votaciones</p>
+                       <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Añadir Fecha votaciones</p>
                    </button>
-
-
-            {% comment %} <script type="text/template" id="form-fecha-votacion-template">
-                 <form id="form-fecha-swal">
-                    {% csrf_token %}
-                        <input type="hidden" name="form_type" value="fecha">
-                ©  <div class="form-group mb-4">
-                     {{ FechaVotacion.fecha_inicio.label_tag }}
-                     {{ FechaVotacion.fecha_inicio }}
-                     </div>
-
-                     <div class="form-group mb-4">
-                     {{ FechaVotacion.fecha_fin.label_tag }}
-                     {{ FechaVotacion.fecha_fin }}
-                    </div>
-                </form>
-            </script> {% endcomment %}
-
-
                 </div>
             </div>
-            <!-- Footer -->
-           {% include 'components/footer.html' %}
+            
+            {% include 'components/footer.html' %}
         </main>
     </div>
+    
     {% if messages %}
-
     {% for message in messages %}
-    <div class="fixed bottom-4 right-4 bg-white border border-gray-200 rounded-lg shadow-lg p-4">
+    <div class="fixed bottom-4 right-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-4">
         <div class="flex items">
             {% if message.tags == 'success' %}
             <i class="fas fa-check-circle text-green-500 mr-2"></i>
@@ -254,20 +245,17 @@
             {% elif message.tags == 'info' %}
             <i class="fas fa-info-circle text-blue-500 mr-2"></i>
             {% endif %}
-            <span class="text-gray-800">{{ message }}</span>
+            <span class="text-gray-800 dark:text-gray-100">{{ message }}</span>
         </div>
     </div>
     {% endfor %}
     {% endif %}
+    
     <script src="{% static 'js/index.js' %}"></script>
 
- <!-- para nuevo modal -->
-
-<!-- Template del Modal de Fechas -->
 <template id="modal-fechas-template">
     <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl h-[40vh] overflow-y-auto">  <!-- modal-->
-            <!-- Encabezado -->
+        <div class="bg-white dark:bg-gray-900 rounded-xl shadow-2xl w-full max-w-3xl h-[40vh] overflow-y-auto">
             <div class="bg-gradient-to-r from-green-500 to-green-600 px-6 py-4">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xl font-bold text-white">Configurar Fechas de Votación</h3>
@@ -277,53 +265,86 @@
                 </div>
             </div>
             
-            <!-- Contenido -->
             <form id="form-fechas-votacion">
-    <div class="space-y-2 text-center m-10">
-                <label class="block text-sm font-medium text-gray-700">Rango de Fechas</label>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class="far fa-calendar-alt text-gray-400"></i>
-                    </div>
-                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                <div class="space-y-2 text-center m-10">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rango de Fechas</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="far fa-calendar-alt text-gray-400"></i>
+                        </div>
+                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
 
-                    <input type="text" id="rango-fechas" name="rango_fechas" class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Selecciona un rango de fechas" readonly>
-                    <input type="hidden" name="fecha_inicio" id="fecha_inicio">
-                    <input type="hidden" name="fecha_fin" id="fecha_fin">
+                        <input type="text" id="rango-fechas" name="rango_fechas" class="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Selecciona un rango de fechas" readonly>
+                        <input type="hidden" name="fecha_inicio" id="fecha_inicio">
+                        <input type="hidden" name="fecha_fin" id="fecha_fin">
+                    </div>
                 </div>
-            </div>
                     
-                    <div class="flex justify-center space-x-6 pt-6 pb-4 border-t border-gray-100">
-                        <button 
-                            type="button" 
-                            onclick="cerrarModal()"
-                            class="px-5 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors"
-                        >
-                            Cancelar
-                        </button>
+                <div class="flex justify-center space-x-6 pt-6 pb-4 border-t border-gray-100 dark:border-gray-800">
+                    <button 
+                        type="button" 
+                        onclick="cerrarModal()"
+                        class="px-5 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
+                    >
+                        Cancelar
+                    </button>
 
-                        <button 
-                            type="submit" 
-                            class="px-6 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white text-sm font-medium rounded-md hover:from-green-600 hover:to-green-700 transition-colors shadow-sm"
-                        >
-                            Guardar Cambios
-                        </button>
-                    </div>
-                </form>
-            </div>
+                    <button 
+                        type="submit" 
+                        class="px-6 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white text-sm font-medium rounded-md hover:from-green-600 hover:to-green-700 transition-colors shadow-sm"
+                    >
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </template>
    
 {% block extra_js %}
-<!-- Scripts específicos del gestor -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
 <script src="{% static 'js/index.js' %}"></script>
-<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', (event) => {
+    const toggleButton = document.getElementById('theme-toggle');
+    const htmlElement = document.documentElement;
+    const icon = document.getElementById('theme-icon');
+    
+    function updateIcon() {
+        if (icon) {
+            if (htmlElement.classList.contains('dark')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+    }
+
+    if (toggleButton) {
+         // Inicializa el icono al cargar
+         updateIcon(); 
+         
+         toggleButton.addEventListener('click', () => {
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                htmlElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            // Actualiza el icono al cambiar el tema
+            updateIcon();
+        });
+    }
+});
+</script>
 {% endblock %}
 
 
 </body>
-</html>y
+</html>

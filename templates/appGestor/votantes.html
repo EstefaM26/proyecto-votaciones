@@ -6,31 +6,54 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENA - Sistema Electoral | Panel de Administrador</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
     <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    
     <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
 
-<body class="bg-gray-100 min-h-screen flex flex-col md:flex-row">
+<body class="bg-gray-100 dark:bg-black min-h-screen flex flex-col md:flex-row transition-colors duration-300">
+    
+    <button id="theme-toggle" type="button" 
+        class="fixed bottom-6 right-6 p-3 rounded-full shadow-lg z-[9999] 
+               bg-gray-300 text-gray-800 hover:bg-gray-400 
+               dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition-colors">
+        <i id="theme-icon" class="fas fa-moon"></i>
+    </button>
     {% include 'components/menu.html' %}
     <div class="flex-1 overflow-x-hidden overflow-y-auto">
         {% include 'components/header.html' %}
         <main class="p-6">
-            <div class="mb-8 bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
+            <div class="mb-8 bg-yellow-50 dark:bg-yellow-900 border-l-4 border-yellow-400 dark:border-yellow-700 p-4 rounded-r-lg">
                 <div class="flex">
                     <div class="flex-shrink-0">
-                        <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                        <svg class="h-5 w-5 text-yellow-400 dark:text-yellow-300" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd"
                                 d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
                                 clip-rule="evenodd" />
                         </svg>
                     </div>
                     <div class="ml-3">
-                        <p class="text-sm text-yellow-700">
+                        <p class="text-sm text-yellow-700 dark:text-yellow-300">
                             <strong>Información importante:</strong> Revisa cuidadosamente el usuario que modificarás.
                         </p>
                     </div>
@@ -38,12 +61,12 @@
             </div>
             <div class="container mx-auto px-4">
                 <div class="text-center mb-8">
-                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Votantes Registrados</h2>
+                    <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">Votantes Registrados</h2>
                 </div>
                 <div class="text-center mb-8">
                     <form method="get" action="" class="mb-4 flex">
                         <input type="text" name="q" value="{{ query }}" placeholder="Buscar votante, nombre, documento, numero de ficha"
-                            class="border px-4 py-2 rounded-l w-full">
+                            class="border px-4 py-2 rounded-l w-full dark:bg-gray-700 dark:text-white dark:border-gray-600">
                         <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-r">Buscar</button>
                     </form>
 
@@ -51,7 +74,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {% for votante in votantes %}
                     <div
-                        class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+                        class="bg-white dark:bg-gray-900 rounded-xl shadow-lg border border-gray-100 dark:border-gray-800 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 dark:hover:shadow-green-500/10">
                         <div class="relative">
 
                             <div
@@ -60,11 +83,11 @@
                             </div>
                         </div>
                         <div class="p-6">
-                            <h3 class="text-xl font-bold text-gray-800 mb-2">{{votante.nombres_usuario}}</h3>
-                            <p class="text-gray-600 mb-1">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">{{votante.nombres_usuario}}</h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-1">
                                 <span class="font-medium">Apellidos:</span> {{votante.apellidos_usuario}}
                             </p>
-                            <p class="text-gray-600 mb-1">
+                            <p class="text-gray-600 dark:text-gray-400 mb-1">
                                 <span class="font-medium">Documento:</span> {{votante.numero_documento}}
                             </p>
                             <p class="text-green-700 font-semibold mb-4">Ficha: {{ votante.Ficha.numeroFicha }}</p>
@@ -84,11 +107,11 @@
                 </div>
                <div class="flex justify-center mt-4 space-x-4">
                     {% if votantes.has_previous %}
-                    <a href="?page=1{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1 bg-gray-200 rounded">
+                    <a href="?page=1{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 dark:text-gray-300 rounded">
                         &laquo; Primero
                     </a>
                     <a href="?page={{ votantes.previous_page_number }}{% if query %}&q={{ query }}{% endif %}"
-                        class="px-3 py-1 bg-gray-200 rounded">
+                        class="px-3 py-1 bg-gray-200 dark:bg-gray-700 dark:text-gray-300 rounded">
                         Anterior
                     </a>
                     {% endif %}
@@ -99,11 +122,11 @@
 
                     {% if votantes.has_next %}
                     <a href="?page={{ votantes.next_page_number }}{% if query %}&q={{ query }}{% endif %}"
-                        class="px-3 py-1 bg-gray-200 rounded">
+                        class="px-3 py-1 bg-gray-200 dark:bg-gray-700 dark:text-gray-300 rounded">
                         Siguiente
                     </a>
                     <a href="?page={{ votantes.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}"
-                        class="px-3 py-1 bg-gray-200 rounded">
+                        class="px-3 py-1 bg-gray-200 dark:bg-gray-700 dark:text-gray-300 rounded">
                         Última &raquo;
                     </a>
                     {% endif %}
@@ -114,108 +137,106 @@
 
    <div id="modalCandidato" class="fixed inset-0 bg-black bg-opacity-40 hidden z-50 overflow-y-auto">
   
-  <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg relative transform scale-95 opacity-0 transition-all duration-200 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col max-h-[95vh]">
-    
-    <div class="pb-5 border-b border-gray-200 mb-4 px-8 pt-8 text-center flex-shrink-0">
-        <h1 class="text-2xl font-bold text-gray-900">
-            <i class="fas fa-user text-green-600"></i> Registrar Candidato
-        </h1>
-        <p class="text-sm text-gray-600 mt-2">Completa la información del candidato seleccionado</p>
-    </div>
-
-    <div class="px-8 h-full overflow-y-auto">
-        <form id="formCandidato" method="POST" enctype="multipart/form-data" class="space-y-4 text-left">
-          {% csrf_token %}
-          <input type="hidden" name="idUsuario" id="idUsuarioSeleccionado">
-
-          <div class="border border-gray-300 rounded-lg p-4 bg-gray-50">
-            <label class="block text-lg font-bold text-gray-700 mb-2 text-center">Propuestas *</label>
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl w-full max-w-lg relative transform scale-95 opacity-0 transition-all duration-200 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col max-h-[95vh]">
             
-            <div id="propuestas-container" class="space-y-3">
+            <div class="pb-5 border-b border-gray-200 dark:border-gray-700 mb-4 px-8 pt-8 text-center flex-shrink-0">
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                    <i class="fas fa-user text-green-600"></i> Registrar Candidato
+                </h1>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">Completa la información del candidato seleccionado</p>
+            </div>
+
+            <div class="px-8 h-full overflow-y-auto">
+                <form id="formCandidato" method="POST" enctype="multipart/form-data" class="space-y-4 text-left">
+                {% csrf_token %}
+                <input type="hidden" name="idUsuario" id="idUsuarioSeleccionado">
+
+                <div class="border border-gray-300 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-gray-800">
+                    <label class="block text-lg font-bold text-gray-700 dark:text-gray-200 mb-2 text-center">Propuestas *</label>
+                    
+                    <div id="propuestas-container" class="space-y-3">
+                        
+                        <div data-index="1">
+                            <label for="propuesta_txt_1" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Propuesta 1 </label>
+                            <textarea name="propuesta_txt_1" id="propuesta_txt_1" rows="2" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required></textarea>
+                        </div>
+                        <div data-index="2">
+                            <label for="propuesta_txt_2" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Propuesta 2</label>
+                            <textarea name="propuesta_txt_2" id="propuesta_txt_2" rows="2" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required></textarea>
+                        </div>
+                        <div data-index="3">
+                            <label for="propuesta_txt_3" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Propuesta 3</label>
+                            <textarea name="propuesta_txt_3" id="propuesta_txt_3" rows="2" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex justify-center space-x-4">
+                        <button type="button" onclick="agregarPropuesta()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button type="button" onclick="removerPropuesta()" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
                 
-                <div data-index="1">
-                    <label for="propuesta_txt_1" class="block text-sm font-medium text-gray-700 mb-1">Propuesta 1 </label>
-                    <textarea name="propuesta_txt_1" id="propuesta_txt_1" rows="2" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required></textarea>
+                <div class="border border-gray-300 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-gray-800">
+                    <label class="block text-lg font-bold text-gray-700 dark:text-gray-200 mb-2 text-center">Cualidades *</label>
+                    <div id="cualidades-container" class="space-y-3">
+                        <div data-index="1">
+                            <label for="cualidad_txt_1" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cualidad 1</label>
+                            <input type="text" name="cualidad_txt_1" id="cualidad_txt_1" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required>
+                        </div>
+                        <div data-index="2">
+                            <label for="cualidad_txt_2" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cualidad 2</label>
+                            <input type="text" name="cualidad_txt_2" id="cualidad_txt_2" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required>
+                        </div>
+                        <div data-index="3">
+                            <label for="cualidad_txt_3" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cualidad 3</label>
+                            <input type="text" name="cualidad_txt_3" id="cualidad_txt_3" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-center space-x-4">
+                        <button type="button" onclick="agregarCualidad()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
+                            <i class="fas fa-plus"></i>
+                            
+                        </button>
+                        <button type="button" onclick="removerCualidad()" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
+                            <i class="fas fa-minus"></i>
+                            
+                        </button>
+                    </div>
                 </div>
-                <div data-index="2">
-                    <label for="propuesta_txt_2" class="block text-sm font-medium text-gray-700 mb-1">Propuesta 2</label>
-                    <textarea name="propuesta_txt_2" id="propuesta_txt_2" rows="2" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required></textarea>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Foto *</label>
+                    <input type="file" name="foto" id="fotoInput" accept="image/*" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2" required>
+                    <img id="previewFoto" src="#" alt="Previsualización" class="hidden w-32 h-32 mt-2 rounded-full object-cover border mx-auto">
                 </div>
-                <div data-index="3">
-                    <label for="propuesta_txt_3" class="block text-sm font-medium text-gray-700 mb-1">Propuesta 3</label>
-                    <textarea name="propuesta_txt_3" id="propuesta_txt_3" rows="2" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required></textarea>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Video *</label>
+                    <input type="file" name="video" id="videoInput" accept="video/*" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2">
+                    
+                    {# 🟢 ELEMENTO DE PREVISUALIZACIÓN DE VIDEO #}
+                    <video id="previewVideo" class="hidden w-full h-auto mt-2 rounded-lg border object-cover mx-auto" controls></video>
+                </div>
+                
+                </form>
+            </div>
+            <div class="px-8 pt-4 pb-8 border-t border-gray-200 dark:border-gray-700 mt-4 bg-white dark:bg-gray-900 flex-shrink-0">
+                <div class="flex justify-center space-x-3">
+                    <button type="submit" form="formCandidato" class="bg-green-600 hover:bg-green-800 text-white font-semibold px-6 py-2 rounded-lg">
+                        Sí, confirmar
+                    </button>
+                    <button type="button" id="cerrarModalBtn" class="bg-gray-400 hover:bg-gray-500 text-white font-semibold px-6 py-2 rounded-lg">
+                        Cancelar
+                    </button>
                 </div>
             </div>
 
-            <div class="mt-4 flex justify-center space-x-4">
-              <button type="button" onclick="agregarPropuesta()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
-                <i class="fas fa-plus"></i>
-                
-              </button>
-              <button type="button" onclick="removerPropuesta()" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
-                <i class="fas fa-minus"></i>
-                
-              </button>
-            </div>
-          </div>
-          
-          <div class="border border-gray-300 rounded-lg p-4 bg-gray-50">
-              <label class="block text-lg font-bold text-gray-700 mb-2 text-center">Cualidades *</label>
-              <div id="cualidades-container" class="space-y-3">
-                  <div data-index="1">
-                      <label for="cualidad_txt_1" class="block text-sm font-medium text-gray-700 mb-1">Cualidad 1</label>
-                      <input type="text" name="cualidad_txt_1" id="cualidad_txt_1" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required>
-                  </div>
-                  <div data-index="2">
-                      <label for="cualidad_txt_2" class="block text-sm font-medium text-gray-700 mb-1">Cualidad 2</label>
-                      <input type="text" name="cualidad_txt_2" id="cualidad_txt_2" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required>
-                  </div>
-                  <div data-index="3">
-                      <label for="cualidad_txt_3" class="block text-sm font-medium text-gray-700 mb-1">Cualidad 3</label>
-                      <input type="text" name="cualidad_txt_3" id="cualidad_txt_3" class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required>
-                  </div>
-              </div>
-              <div class="mt-4 flex justify-center space-x-4">
-                <button type="button" onclick="agregarCualidad()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
-                    <i class="fas fa-plus"></i>
-                    
-                </button>
-                <button type="button" onclick="removerCualidad()" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
-                    <i class="fas fa-minus"></i>
-                    
-                </button>
-              </div>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Foto *</label>
-            <input type="file" name="foto" id="fotoInput" accept="image/*" class="w-full border border-gray-300 rounded-lg p-2" required>
-            <img id="previewFoto" src="#" alt="Previsualización" class="hidden w-32 h-32 mt-2 rounded-full object-cover border mx-auto">
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Video *</label>
-            <input type="file" name="video" id="videoInput" accept="video/*" class="w-full border border-gray-300 rounded-lg p-2">
-            
-            {# 🟢 ELEMENTO DE PREVISUALIZACIÓN DE VIDEO #}
-            <video id="previewVideo" class="hidden w-full h-auto mt-2 rounded-lg border object-cover mx-auto" controls></video>
-          </div>
-          
-        </form>
+        </div>
     </div>
-    <div class="px-8 pt-4 pb-8 border-t border-gray-200 mt-4 bg-white flex-shrink-0">
-      <div class="flex justify-center space-x-3">
-        <button type="submit" form="formCandidato" class="bg-green-600 hover:bg-green-800 text-white font-semibold px-6 py-2 rounded-lg">
-          Sí, confirmar
-        </button>
-        <button type="button" id="cerrarModalBtn" class="bg-gray-400 hover:bg-gray-500 text-white font-semibold px-6 py-2 rounded-lg">
-          Cancelar
-        </button>
-      </div>
-    </div>
-
-  </div>
-</div>
 
 
 <script>
@@ -284,15 +305,16 @@ function agregarPropuesta() {
     
     const nuevaPropuestaDiv = document.createElement('div');
     nuevaPropuestaDiv.setAttribute('data-index', propuesta_count);
-    nuevaPropuestaDiv.className = 'mt-3 pt-3 border-t border-dashed border-gray-300';
+    // Agregando dark:border-gray-600
+    nuevaPropuestaDiv.className = 'mt-3 pt-3 border-t border-dashed border-gray-300 dark:border-gray-600';
     nuevaPropuestaDiv.innerHTML = `
-        <label for="propuesta_txt_${propuesta_count}" class="block text-sm font-medium text-gray-700 mb-1">
+        <label for="propuesta_txt_${propuesta_count}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Propuesta ${propuesta_count}
         </label>
         <div class="flex space-x-2">
             <textarea name="propuesta_txt_${propuesta_count}" id="propuesta_txt_${propuesta_count}" 
                       rows="2" placeholder="Escribe tu propuesta (mínimo 10 caracteres)"
-                      class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" 
+                      class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-green-500 focus:border-green-500" 
                       required></textarea>
             
             <button type="button" onclick="this.closest('div[data-index]').remove();" 
@@ -301,7 +323,7 @@ function agregarPropuesta() {
                 <i class="fas fa-times text-xs"></i>
             </button>
         </div>
-        <p class="text-xs text-gray-500 mt-1">Este campo se enviará como Propuesta ${propuesta_count}.</p>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Este campo se enviará como Propuesta ${propuesta_count}.</p>
     `;
     
     container.appendChild(nuevaPropuestaDiv);
@@ -335,15 +357,16 @@ function agregarCualidad() {
 
     const nuevaCualidadDiv = document.createElement('div');
     nuevaCualidadDiv.setAttribute('data-index', cualidad_count);
-    nuevaCualidadDiv.className = 'mt-3 pt-3 border-t border-dashed border-gray-300';
+    // Agregando dark:border-gray-600
+    nuevaCualidadDiv.className = 'mt-3 pt-3 border-t border-dashed border-gray-300 dark:border-gray-600';
     nuevaCualidadDiv.innerHTML = `
-        <label for="cualidad_txt_${cualidad_count}" class="block text-sm font-medium text-gray-700 mb-1">
+        <label for="cualidad_txt_${cualidad_count}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Cualidad ${cualidad_count}
         </label>
         <div class="flex space-x-2">
             <input type="text" name="cualidad_txt_${cualidad_count}" id="cualidad_txt_${cualidad_count}" 
                   placeholder="Escribe tu cualidad (mínimo 5 caracteres)"
-                  class="w-full border border-gray-300 rounded-lg p-2 focus:ring-green-500 focus:border-green-500" 
+                  class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-green-500 focus:border-green-500" 
                   required>
             
             <button type="button" onclick="this.closest('div[data-index]').remove();" 
@@ -352,7 +375,7 @@ function agregarCualidad() {
                 <i class="fas fa-times text-xs"></i>
             </button>
         </div>
-        <p class="text-xs text-gray-500 mt-1">Este campo se enviará como Cualidad ${cualidad_count}.</p>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Este campo se enviará como Cualidad ${cualidad_count}.</p>
     `;
 
     container.appendChild(nuevaCualidadDiv);
@@ -506,6 +529,41 @@ form.addEventListener("submit", (e) => {
     Swal.fire("Error", `No se pudo comunicar con el servidor o hubo un error en la respuesta. Detalle: ${error.message}`, "error");
   });
 
+});
+
+
+// 🟢 3. LÓGICA MODO OSCURO: Script de activación 🟢
+document.addEventListener('DOMContentLoaded', (event) => {
+    const toggleButton = document.getElementById('theme-toggle');
+    const htmlElement = document.documentElement;
+    const icon = document.getElementById('theme-icon');
+    
+    function updateIcon() {
+        if (icon) {
+            if (htmlElement.classList.contains('dark')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+    }
+
+    if (toggleButton) {
+         updateIcon(); 
+         
+         toggleButton.addEventListener('click', () => {
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                htmlElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateIcon();
+        });
+    }
 });
 </script>
 

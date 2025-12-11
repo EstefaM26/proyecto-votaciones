@@ -1,5 +1,6 @@
 {% load static %}
 
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -7,79 +8,78 @@
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Título -->
     <title>SENA - Sistema Electoral | Bienvenido</title>
-    <!-- Descripción -->
     <meta name="description" content="">
-    <!-- Palabras clave -->
     <meta name="keywords" content="SENA, Personera Estudiantil, elecciones estudiantiles, propuestas educativas, liderazgo juvenil, inclusión, innovación">
-    <!-- Autor -->
     <meta name="author" content="Sistema Electoral SENA">
-    <!-- Open Graph  redes sociales -->
     <meta property="og:title" content="SISTEMA ELECTORAL SENA | Vota por tu repesentante">
     <meta property="og:description" content="Transformemos juntos el SENA. Conoce las propuestas de tu candidato para una institución más inclusiva y participativa.">
     <meta property="og:image" content="{% static 'img/cgti.png' %}">
     <meta property="og:url" content="http://127.0.0.1:8000">
     <meta property="og:type" content="website">
-    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="era Estudiantil SENA  | Person25">
     <meta name="twitter:description" content="SISTEMA ELECTORAL SENA | Vota por tu repesentante. ¡Tu voto es tu voz!">
     <meta name="twitter:image" content="{% static 'img/cgti.png' %}">
-    <!-- Estilos -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Configuración para que Tailwind reconozca el modo oscuro por la clase 'dark'
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
     <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
 
 
- <!-- CALENDARIO -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
 
-    <!-- Flatpickr CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script>
+        // Aplica la clase 'dark' si la preferencia está guardada o si el sistema operativo lo prefiere
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
 
-<link rel="stylesheet" href="{% static 'css/calendar.css' %}">
-<!-- Flatpickr JS -->
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
-
-
-
-    <!-- Tailwind CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    
-    <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 </head>
 
-<body class="bg-gray-50 font-sans">
-    <nav class="bg-white shadow-sm fixed w-full z-50">
+<body class="bg-gray-50 dark:bg-black font-sans transition-colors duration-300 dark:text-gray-100">
+    
+    <button id="theme-toggle" type="button" 
+        class="fixed bottom-6 right-6 p-3 rounded-full shadow-lg z-[9999] 
+               bg-gray-300 text-gray-800 hover:bg-gray-400 
+               dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition-colors">
+        <i id="theme-icon" class="fas fa-moon"></i>
+    </button>
+    <nav class="bg-white dark:bg-gray-900 shadow-sm fixed w-full z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
                 <div class="flex">
                     <div class="flex-shrink-0 flex items-center">
                         <img class="h-8 w-auto" src="{% static 'img/cgti.png' %}" alt="SENA Logo">
-                        <span class="ml-2 text-xl font-bold text-gray-800">SENA ELECTORAL</span>
+                        <span class="ml-2 text-xl font-bold text-gray-800 dark:text-gray-100">SENA ELECTORAL</span> 
                     </div>
                 </div>
                 <div class="hidden md:ml-6 md:flex md:items-center md:space-x-8">
-                    <a href="#inicio"
-                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Inicio</a>
-                    <a href="#acerca"
-                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Acerca de</a>
-                    <a href="#como-funciona"
-                        class="nav-link text-gray-700 hover:text-gray-900 px-3 py-2 text-sm font-medium">Cómo
-                        funciona</a>
+                    <a href="#inicio" class="nav-link text-gray-700 hover:text-gray-900 dark:text-gray-300 hover:dark:text-white px-3 py-2 text-sm font-medium">Inicio</a>
+                    <a href="#acerca" class="nav-link text-gray-700 hover:text-gray-900 dark:text-gray-300 hover:dark:text-white px-3 py-2 text-sm font-medium">Acerca de</a>
+                    <a href="#como-funciona" class="nav-link text-gray-700 hover:text-gray-900 dark:text-gray-300 hover:dark:text-white px-3 py-2 text-sm font-medium">Cómo funciona</a>
                 </div>
                 <div class="flex items-center">
                     {% if usuario_logueado %}
                         {% if tipo_usuario == "votante" %}
-                            <a href="{% url 'appVotante:panel_votante' %}" class="hidden md:block ml-4 font-semibold text-black">
+                            <a href="{% url 'appVotante:panel_votante' %}" class="hidden md:block ml-4 font-semibold text-black dark:text-white">
                                 🗳️ Hola, {{ nombre_usuario|default:"Votante" }} 
                             </a>
                             <a href="{% url 'appGestor:logout' %}" 
@@ -87,7 +87,7 @@
                             Cerrar sesión
                             </a>
                         {% elif tipo_usuario == "bienestar" or tipo_usuario == "admin" %}
-                            <a href="{% url 'appGestor:gestor' %}" class="hidden md:block ml-4 font-semibold text-black">
+                            <a href="{% url 'appGestor:gestor' %}" class="hidden md:block ml-4 font-semibold text-black dark:text-white">
                                 👋 Hola, {{ nombre_usuario|default:"Administrador" }}
                             </a>
                             <a href="{% url 'appGestor:logout' %}" 
@@ -101,11 +101,11 @@
                         Ingresar
                         </a>
                     {% endif %}
+                    
 
 
-                    <!-- Botón del menú móvil (siempre visible) -->
-                    <button class="md:hidden bg-white p-2 rounded-md text-gray-500 hover:text-gray-600 focus:outline-none" id="mobile-menu-button">
-                        <i class="fas fa-bars"></i>
+                    <button class="md:hidden bg-white dark:bg-gray-800 p-2 rounded-md text-gray-500 hover:text-gray-600 focus:outline-none" id="mobile-menu-button">
+                        <i class="fas fa-bars dark:text-gray-300"></i>
                     </button>
                 </div>
 
@@ -113,18 +113,12 @@
             </div>
         </div>
 
-        <div class="hidden md:hidden bg-white shadow-md absolute w-full" id="mobile-menu">
+        <div class="hidden md:hidden bg-white dark:bg-gray-900 shadow-md absolute w-full" id="mobile-menu">
             <div class="px-2 pt-2 pb-3 space-y-1">
-                <a href="#inicio"
-                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">Inicio</a>
-                <a href="#acerca"
-                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">Acerca
-                    de</a>
-                <a href="#como-funciona"
-                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">Cómo
-                    funciona</a>
-                <a href="#faq"
-                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">FAQ</a>
+                <a href="#inicio" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-100 hover:dark:bg-gray-800">Inicio</a>
+                <a href="#acerca" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-100 hover:dark:bg-gray-800">Acerca de</a>
+                <a href="#como-funciona" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-100 hover:dark:bg-gray-800">Cómo funciona</a>
+                <a href="#faq" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-100 hover:dark:bg-gray-800">FAQ</a>
                 <a href="{% url 'appVotante:login_votante' %}"
                     class="block px-3 py-2 rounded-md text-base font-medium sena-button text-white mt-3">Ingresar</a>
             </div>
@@ -136,11 +130,10 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row items-center justify-between">
                 <div class="md:w-1/2 mb-10 md:mb-0">
-                    <h1
-                        class="text-4xl md:text-5xl font-bold text-gray-900 leading-tight animate__animated animate__fadeInUp">
+                    <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 leading-tight animate__animated animate__fadeInUp">
                         Sistema Electoral <span class="sena-text-green">SENA</span>
                     </h1>
-                    <p class="mt-4 text-xl text-gray-600 animate__animated animate__fadeInUp animate__delay-1s">
+                    <p class="mt-4 text-xl text-gray-600 dark:text-gray-400 animate__animated animate__fadeInUp animate__delay-1s">
                         Una plataforma digital segura y transparente para las elecciones de representantes
                         institucionales.
                     </p>
@@ -151,7 +144,7 @@
                             Comenzar a votar
                         </a>
                         <a href="#como-funciona"
-                            class="bg-white text-gray-800 border border-gray-300 px-6 py-3 rounded-md text-base font-medium hover:bg-gray-50 text-center">
+                            class="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-300 dark:border-gray-700 px-6 py-3 rounded-md text-base font-medium hover:bg-gray-50 dark:hover:bg-gray-700 text-center">
                             ¿Cómo funciona?
                         </a>
                     </div>
@@ -170,95 +163,95 @@
     </section>
 
 
-    <section class="py-12 bg-white">
+    <section class="py-12 bg-white dark:bg-black">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div class="bg-gray-50 rounded-lg p-6 text-center transform transition hover:scale-105 duration-300">
-                    <div class="text-3xl font-bold text-gray-900 mb-1">+15K</div>
-                    <div class="text-sm text-gray-600">Estudiantes Votantes</div>
+                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-6 text-center transform transition hover:scale-105 duration-300">
+                    <div class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">+15K</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Estudiantes Votantes</div>
                 </div>
-                <div class="bg-gray-50 rounded-lg p-6 text-center transform transition hover:scale-105 duration-300">
-                    <div class="text-3xl font-bold text-gray-900 mb-1">96%</div>
-                    <div class="text-sm text-gray-600">Participación Digital</div>
+                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-6 text-center transform transition hover:scale-105 duration-300">
+                    <div class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">96%</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Participación Digital</div>
                 </div>
-                <div class="bg-gray-50 rounded-lg p-6 text-center transform transition hover:scale-105 duration-300">
-                    <div class="text-3xl font-bold text-gray-900 mb-1">3 min</div>
-                    <div class="text-sm text-gray-600">Tiempo Promedio Votación</div>
+                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-6 text-center transform transition hover:scale-105 duration-300">
+                    <div class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">3 min</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Tiempo Promedio Votación</div>
                 </div>
-                <div class="bg-gray-50 rounded-lg p-6 text-center transform transition hover:scale-105 duration-300">
-                    <div class="text-3xl font-bold text-gray-900 mb-1">100%</div>
-                    <div class="text-sm text-gray-600">Seguro y Transparente</div>
+                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-6 text-center transform transition hover:scale-105 duration-300">
+                    <div class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">100%</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Seguro y Transparente</div>
                 </div>
             </div>
         </div>
     </section>
 
 
-    <section id="acerca" class="py-16 md:py-24 bg-gray-50">
+    <section id="acerca" class="py-16 md:py-24 bg-gray-50 dark:bg-black">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-900">Acerca del Sistema Electoral</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100">Acerca del Sistema Electoral</h2>
                 <div class="mt-4 max-w-3xl mx-auto">
-                    <p class="text-lg text-gray-600">
+                    <p class="text-lg text-gray-600 dark:text-gray-400">
                         Una herramienta moderna diseñada para facilitar los procesos democráticos dentro de la comunidad
                         SENA.
                     </p>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="bg-white rounded-xl p-6 shadow-sm feature-card">
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm feature-card">
                     <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4">
                         <i class="fas fa-shield-alt text-xl sena-text-green"></i>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Seguridad Avanzada</h3>
-                    <p class="text-gray-600">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">Seguridad Avanzada</h3>
+                    <p class="text-gray-600 dark:text-gray-400">
                         Implementamos protocolos de seguridad avanzados para garantizar la integridad de cada voto
                         emitido.
                     </p>
                 </div>
-                <div class="bg-white rounded-xl p-6 shadow-sm feature-card">
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm feature-card">
                     <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4">
                         <i class="fas fa-mobile-alt text-xl sena-text-green"></i>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Accesibilidad Total</h3>
-                    <p class="text-gray-600">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">Accesibilidad Total</h3>
+                    <p class="text-gray-600 dark:text-gray-400">
                         Accede desde cualquier dispositivo y participa en el proceso electoral sin limitaciones
                         técnicas.
                     </p>
                 </div>
-                <div class="bg-white rounded-xl p-6 shadow-sm feature-card">
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm feature-card">
                     <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4">
                         <i class="fas fa-chart-pie text-xl sena-text-green"></i>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Resultados en Tiempo Real</h3>
-                    <p class="text-gray-600">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">Resultados en Tiempo Real</h3>
+                    <p class="text-gray-600 dark:text-gray-400">
                         Visualiza los resultados al instante y mantente informado sobre el avance del proceso electoral.
                     </p>
                 </div>
-                <div class="bg-white rounded-xl p-6 shadow-sm feature-card">
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm feature-card">
                     <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4">
                         <i class="fas fa-file-alt text-xl sena-text-green"></i>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Perfiles Detallados</h3>
-                    <p class="text-gray-600">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">Perfiles Detallados</h3>
+                    <p class="text-gray-600 dark:text-gray-400">
                         Conoce a cada candidato, sus propuestas y trayectoria para tomar decisiones informadas.
                     </p>
                 </div>
-                <div class="bg-white rounded-xl p-6 shadow-sm feature-card">
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm feature-card">
                     <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4">
                         <i class="fas fa-check-double text-xl sena-text-green"></i>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Verificación en Múltiples Pasos</h3>
-                    <p class="text-gray-600">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">Verificación en Múltiples Pasos</h3>
+                    <p class="text-gray-600 dark:text-gray-400">
                         Sistema de autenticación multinivel que asegura la validez de cada participante en el proceso.
                     </p>
                 </div>
-                <div class="bg-white rounded-xl p-6 shadow-sm feature-card">
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-sm feature-card">
                     <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4">
                         <i class="fas fa-history text-xl sena-text-green"></i>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Historial Completo</h3>
-                    <p class="text-gray-600">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">Historial Completo</h3>
+                    <p class="text-gray-600 dark:text-gray-400">
                         Accede al registro histórico de elecciones anteriores para análisis comparativos.
                     </p>
                 </div>
@@ -277,25 +270,21 @@
                 </p>
             </div>
             <div class="flex flex-wrap justify-center gap-4">
-                <div
-                    class="countdown-item w-24 h-24 md:w-32 md:h-32 rounded-lg flex flex-col items-center justify-center">
-                    <div class="text-3xl md:text-4xl font-bold text-gray-900" id="countdown-days">03</div>
-                    <div class="text-sm text-gray-600">Días</div>
+                <div class="countdown-item w-24 h-24 md:w-32 md:h-32 rounded-lg flex flex-col items-center justify-center dark:bg-gray-900">
+                    <div class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100" id="countdown-days">03</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Días</div>
                 </div>
-                <div
-                    class="countdown-item w-24 h-24 md:w-32 md:h-32 rounded-lg flex flex-col items-center justify-center">
-                    <div class="text-3xl md:text-4xl font-bold text-gray-900" id="countdown-hours">15</div>
-                    <div class="text-sm text-gray-600">Horas</div>
+                <div class="countdown-item w-24 h-24 md:w-32 md:h-32 rounded-lg flex flex-col items-center justify-center dark:bg-gray-900">
+                    <div class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100" id="countdown-hours">15</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Horas</div>
                 </div>
-                <div
-                    class="countdown-item w-24 h-24 md:w-32 md:h-32 rounded-lg flex flex-col items-center justify-center">
-                    <div class="text-3xl md:text-4xl font-bold text-gray-900" id="countdown-minutes">42</div>
-                    <div class="text-sm text-gray-600">Minutos</div>
+                <div class="countdown-item w-24 h-24 md:w-32 md:h-32 rounded-lg flex flex-col items-center justify-center dark:bg-gray-900">
+                    <div class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100" id="countdown-minutes">42</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Minutos</div>
                 </div>
-                <div
-                    class="countdown-item w-24 h-24 md:w-32 md:h-32 rounded-lg flex flex-col items-center justify-center">
-                    <div class="text-3xl md:text-4xl font-bold text-gray-900" id="countdown-seconds">18</div>
-                    <div class="text-sm text-gray-600">Segundos</div>
+                <div class="countdown-item w-24 h-24 md:w-32 md:h-32 rounded-lg flex flex-col items-center justify-center dark:bg-gray-900">
+                    <div class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100" id="countdown-seconds">18</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Segundos</div>
                 </div>
             </div>
             <div class="mt-12 text-center">
@@ -309,12 +298,12 @@
     </section>
 
 
-    <section id="como-funciona" class="py-16 md:py-24 bg-white">
+    <section id="como-funciona" class="py-16 md:py-24 bg-white dark:bg-black">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-900">¿Cómo Funciona?</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100">¿Cómo Funciona?</h2>
                 <div class="mt-4 max-w-3xl mx-auto">
-                    <p class="text-lg text-gray-600">
+                    <p class="text-lg text-gray-600 dark:text-gray-400">
                         Un proceso simple y seguro para ejercer tu derecho al voto en pocos pasos.
                     </p>
                 </div>
@@ -330,9 +319,9 @@
                                 </div>
                             </div>
                             <div class="ml-4">
-                                <h3 class="text-xl font-semibold text-gray-900">Registro con Credenciales
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Registro con Credenciales
                                     Institucionales</h3>
-                                <p class="mt-2 text-gray-600">
+                                <p class="mt-2 text-gray-600 dark:text-gray-400">
                                     Accede al sistema utilizando tus credenciales del SENA. El sistema verifica
                                     automáticamente tu elegibilidad para participar en el proceso electoral.
                                 </p>
@@ -348,8 +337,8 @@
                                 </div>
                             </div>
                             <div class="ml-4">
-                                <h3 class="text-xl font-semibold text-gray-900">Explora los Candidatos</h3>
-                                <p class="mt-2 text-gray-600">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Explora los Candidatos</h3>
+                                <p class="mt-2 text-gray-600 dark:text-gray-400">
                                     Conoce las propuestas, perfiles y trayectoria de cada candidato. Disponemos de
                                     información detallada para ayudarte a tomar una decisión informada.
                                 </p>
@@ -365,7 +354,7 @@
                                 </div>
                             </div>
                             <div class="ml-4">
-                                <h3 class="text-xl font-semibold text-gray-900">Emite tu Voto</h3>
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Emite tu Voto</h3>
                             </div>
                         </div>
                     </div>
@@ -375,12 +364,12 @@
     </section>
 
 
-    <footer class="bg-gray-800 text-white py-12">
+    <footer class="bg-gray-800 dark:bg-gray-900 text-white py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div class="footer-section">
                     <h2 class="text-xl font-semibold mb-4">Sobre Nosotros</h2>
-                    <p class="text-gray-300 leading-relaxed">
+                    <p class="text-gray-300 dark:text-gray-400 leading-relaxed">
                         Somos una plataforma dedicada a la gestión de inventarios tecnológicos,
                         optimizando procesos y mejorando la eficiencia.
                     </p>
@@ -389,14 +378,11 @@
                 <div class="footer-section">
                     <h2 class="text-xl font-semibold mb-4">Enlaces Rápidos</h2>
                     <ul class="space-y-2">
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-200">Inicio</a>
+                        <li><a href="#" class="text-gray-300 hover:text-white dark:text-gray-400 dark:hover:text-white transition-colors duration-200">Inicio</a>
                         </li>
-                        <li><a href="#"
-                                class="text-gray-300 hover:text-white transition-colors duration-200">Servicios</a></li>
-                        <li><a href="#"
-                                class="text-gray-300 hover:text-white transition-colors duration-200">Contacto</a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-200">Política
-                                de privacidad</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white dark:text-gray-400 dark:hover:text-white transition-colors duration-200">Servicios</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white dark:text-gray-400 dark:hover:text-white transition-colors duration-200">Contacto</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white dark:text-gray-400 dark:hover:text-white transition-colors duration-200">Política de privacidad</a></li>
                     </ul>
                 </div>
 
@@ -416,6 +402,7 @@
             </p>
         </div>
     </footer>
+    
     <script>
     document.addEventListener('DOMContentLoaded', () => {
     const fechaFin = new Date("{{ fecha_fin_js }}");
@@ -442,13 +429,42 @@
 
     setInterval(actualizarCuentaRegresiva, 1000);
     actualizarCuentaRegresiva();
+    
+    
+    // 🟢 3. LÓGICA MODO OSCURO: Script de activación (AGREGADO) 🟢
+    const toggleButton = document.getElementById('theme-toggle');
+    const htmlElement = document.documentElement;
+    const icon = document.getElementById('theme-icon');
+    
+    function updateIcon() {
+        if (icon) {
+            if (htmlElement.classList.contains('dark')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+    }
+
+    if (toggleButton) {
+         updateIcon(); 
+         
+         toggleButton.addEventListener('click', () => {
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                htmlElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateIcon();
+        });
+    }
 });
 
 </script>
- <!-- CALENDARIO -->
-<!-- Scripts comunes a toda la app -->
-<script src="{% static 'js/main.js' %}"></script>  <!-- Tus scripts comunes -->
-{% block extra_js %}{% endblock %}  <!-- Espacio para scripts específicos de cada página -->
-</body>
+ <script src="{% static 'js/main.js' %}"></script>  {% block extra_js %}{% endblock %}  </body>
 
 </html>

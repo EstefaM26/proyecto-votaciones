@@ -6,65 +6,83 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{candidato.usuario.nombres_usuario}} {{candidato.usuario.apellidos_usuario}} - Personera Estudiantil 2025</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/form_candidatos.css' %}">
+
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
 </head>
 
-<body class="bg-gray-50 text-gray-800">
-    <!-- Header -->
-    <header class="bg-white shadow-lg fixed w-full top-0 z-50">
+<body class="bg-gray-50 dark:bg-black text-gray-800 dark:text-gray-100 font-sans transition-colors duration-300">
+    
+    <button id="theme-toggle" type="button" 
+        class="fixed bottom-6 right-6 p-3 rounded-full shadow-lg z-[9999] 
+               bg-gray-300 text-gray-800 hover:bg-gray-400 
+               dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition-colors">
+        <i id="theme-icon" class="fas fa-moon"></i>
+    </button>
+    <header class="bg-white dark:bg-gray-900 shadow-lg fixed w-full top-0 z-50">
         <nav class="container mx-auto px-4 py-4">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-4">
                     <img class="h-10 w-auto" src="{% static 'img/cgti.png' %}" alt="SENA Logo">
-                    <span class="text-xl font-semibold text-gray-800">SENA ELECTORAL</span>
+                    <span class="text-xl font-semibold text-gray-800 dark:text-gray-100">SENA ELECTORAL</span>
                 </div>
                 
-                <!-- Desktop  -->
                 <div class="nav-desktop hidden md:flex items-center space-x-6">
-                    <a href="javascript:window.history.back()" class="text-gray-700 hover:text-green-600 transition-colors font-medium">Inicio</a>
-                    <a href="#about" class="text-gray-700 hover:text-green-600 transition-colors font-medium">Sobre Mí</a>
-                    <a href="#proposals" class="text-gray-700 hover:text-green-600 transition-colors font-medium">Propuestas</a>
+                    <a href="javascript:window.history.back()" class="text-gray-700 dark:text-gray-300 hover:text-green-600 transition-colors font-medium">Inicio</a>
+                    <a href="#about" class="text-gray-700 dark:text-gray-300 hover:text-green-600 transition-colors font-medium">Sobre Mí</a>
+                    <a href="#proposals" class="text-gray-700 dark:text-gray-300 hover:text-green-600 transition-colors font-medium">Propuestas</a>
                     <a href="#vote" class="bg-gradient-to-r from-green-400 to-green-800 text-white px-6 py-2 rounded-full hover:shadow-lg transition-all">Votar</a>
                 </div>
                 
-                <!-- Mobile  -->
                 <button class="nav-mobile md:hidden" onclick="toggleMobileMenu()">
-                    <i class="fas fa-bars text-2xl text-gray-700"></i>
+                    <i class="fas fa-bars text-2xl text-gray-700 dark:text-gray-300"></i>
                 </button>
             </div>
         </nav>
         
-        <!-- Mobile Menu -->
-        <div id="mobileMenu" class="mobile-menu fixed top-0 right-0 h-full w-64 bg-white shadow-xl z-50">
+        <div id="mobileMenu" class="mobile-menu fixed top-0 right-0 h-full w-64 bg-white dark:bg-gray-900 shadow-xl z-50">
             <div class="p-6">
                 <div class="flex justify-between items-center mb-8">
-                    <span class="text-lg font-semibold">Menú</span>
+                    <span class="text-lg font-semibold dark:text-white">Menú</span>
                     <button onclick="toggleMobileMenu()">
-                        <i class="fas fa-times text-xl text-gray-600"></i>
+                        <i class="fas fa-times text-xl text-gray-600 dark:text-gray-400"></i>
                     </button>
                 </div>
                 <nav class="space-y-4">
-                    <a href="#home" class="block py-3 text-gray-700 hover:text-green-600 transition-colors">Inicio</a>
-                    <a href="#about" class="block py-3 text-gray-700 hover:text-green-600 transition-colors">Sobre Mí</a>
-                    <a href="#proposals" class="block py-3 text-gray-700 hover:text-green-600 transition-colors">Propuestas</a>
+                    <a href="#home" class="block py-3 text-gray-700 dark:text-gray-300 hover:text-green-600 transition-colors">Inicio</a>
+                    <a href="#about" class="block py-3 text-gray-700 dark:text-gray-300 hover:text-green-600 transition-colors">Sobre Mí</a>
+                    <a href="#proposals" class="block py-3 text-gray-700 dark:text-gray-300 hover:text-green-600 transition-colors">Propuestas</a>
                     <a href="#vote" class="block py-3 text-green-600 font-semibold">Votar</a>
                 </nav>
             </div>
         </div>
     </header>
 
-    <!-- Hero  -->
     <section id="home" class="hero-gradient min-h-screen flex items-center justify-center relative overflow-hidden">
         <div class="absolute inset-0 opacity-10">
-            <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-white rounded-full blur-3xl"></div>
-            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+            <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-white dark:bg-gray-800 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-white dark:bg-gray-800 rounded-full blur-3xl"></div>
         </div>
         
         <div class="hero-content container mx-auto px-4 text-center text-white relative z-10">
@@ -97,16 +115,16 @@
     </section>
 
    
-    <section id="about" class="py-20 bg-white">
+    <section id="about" class="py-20 bg-white dark:bg-black">
         <div class="container mx-auto px-4">
-            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in">
+            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 dark:text-gray-100 fade-in">
                 Conoce a {{candidato.usuario.nombres_usuario}}
             </h2>
     </section>
 
-    <section id="video_presentacion" class="py-10 bg-gray-50">
+    <section id="video_presentacion" class="py-10 bg-gray-50 dark:bg-gray-900">
         <div class="container mx-auto px-4">
-            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800 dark:text-gray-100">
                 Video de Presentación
             </h2>
 
@@ -116,13 +134,12 @@
                 
                
                 
-                <div class="video-container mb-6 rounded-xl overflow-hidden shadow-2xl  border-green-200">
+                <div class="video-container mb-6 rounded-xl overflow-hidden shadow-2xl border-green-200">
                     
-                    {# Si el campo es una URL de YouTube #}
+                    {# Video Embed/File (no necesita dark: clases, el contenido multimedia es neutral) #}
                     {% if 'youtube.com' in candidato.video|default:'' or 'youtu.be' in candidato.video|default:'' %}
                         <iframe width="100%" height="450" src="{{ candidato.video }}" frameborder="0" allowfullscreen></iframe>
                     
-                    {# Si es un archivo subido (FileField) #}
                     {% else %}
                         <video controls class="w-full">
                             <source src="{{ candidato.video.url }}" type="video/mp4">
@@ -131,7 +148,7 @@
                     {% endif %}
                 </div>
                 {% else %}
-                <p class="text-center text-gray-600 p-6 border rounded-lg max-w-sm mx-auto">
+                <p class="text-center text-gray-600 dark:text-gray-400 p-6 border dark:border-gray-700 rounded-lg max-w-sm mx-auto">
                     Este candidato aún no ha subido un video de presentación.
                 </p>
                 {% endif %}
@@ -140,44 +157,16 @@
         </div>
     </section>
             
-            <!--<div class="max-w-4xl mx-auto">
-                <div class="bg-gradient-to-br from-green-50 to-blue-50 rounded-2xl p-8 md:p-12 mb-12 fade-in">
-                    <h3 class="text-2xl font-semibold mb-6 text-gray-800">
-                        ¡Hola, soy {{candidato.usuario.nombres_usuario}}!
-                    </h3>
-                    {% if candidato.vacante %}
-                    <p class="text-lg text-gray-700 leading-relaxed mb-4">
-                        Soy estudiante de {{candidato.usuario.Ficha.Programa.nombre}} en el SENA y me postulo como
-                        candidato a {{candidato.vacante.nombre_postulacion}}.
-                    </p>
-                    {% else %}
-                    <p class="text-lg text-gray-700 leading-relaxed mb-4">
-                        Soy estudiante de {{candidato.usuario.Ficha.Programa.nombre}} en el SENA. Postulación sin definir
-                    </p>
-                    {% endif %}
-                    <p class="text-lg text-gray-700 leading-relaxed">
-                        Mi compromiso es trabajar por una institución más inclusiva, participativa y orientada al desarrollo integral de todos los estudiantes.
-                    </p>
-                </div>-->
-
-                
-                
-                
-
-    <section id="qualities" class="py-20 bg-white">
+    <section id="qualities" class="py-20 bg-white dark:bg-black">
         <div class="container mx-auto px-4">
-            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in mt-10">
+            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 dark:text-gray-100 fade-in mt-10">
                🌟 Mis Cualidades
             </h2>
 
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto fade-in">
                 
-                {% comment %} 
-                *** CORRECCIÓN CLAVE ***: Iteramos sobre el campo JSON 'candidato.cualidades'
-                y usamos el texto de la cualidad (cualidad_txt)
-                {% endcomment %}
                 {% for cualidad_txt in candidato.cualidades %}
-                <div class="bg-white rounded-xl p-6 shadow-lg card-hover border border-gray-100 text-center">
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-6 shadow-lg card-hover border border-gray-100 dark:border-gray-800 text-center">
                     <div class="text-4xl mb-4">
                         {% if forloop.counter == 1 %} 
                         {% elif forloop.counter == 2 %} 
@@ -185,8 +174,8 @@
                         {% else %} 
                         {% endif %}
                     </div>
-                    <h4 class="text-xl font-semibold mb-3 text-gray-800">Cualidad {{ forloop.counter }}</h4>
-                    <p class="text-gray-600 font-medium">{{ cualidad_txt }}</p>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800 dark:text-gray-100">Cualidad {{ forloop.counter }}</h4>
+                    <p class="text-gray-600 dark:text-gray-400 font-medium">{{ cualidad_txt }}</p>
                 </div>
                 {% empty %}
                 {% endfor %}
@@ -195,16 +184,16 @@
     </section>
 
     
-    <section id="proposals" class="py-20 bg-gray-50 mt-10">
+    <section id="proposals" class="py-20 bg-gray-50 dark:bg-gray-900 mt-10">
         <div class="container mx-auto px-4">
-            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 fade-in mt-4">
+            <h2 class="text-4xl font-bold text-center mb-16 text-gray-800 dark:text-gray-100 fade-in mt-4">
                📢  Mis Propuestas 
             </h2>
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto fade-in">
                     
                 {% for propuesta in candidato.propuestas %} 
-                <div class=" bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100 fade-in text-center 
-                        transition-all duration-300 transform hover:shadow-2xl hover:scale-[1.02]">
+                <div class=" bg-white dark:bg-black rounded-xl overflow-hidden shadow-lg border border-gray-100 dark:border-gray-800 fade-in text-center 
+                        transition-all duration-300 transform hover:shadow-2xl hover:scale-[1.02] dark:hover:shadow-green-500/10">
                     <div class="p-6">
                         <div class="text-4xl mb-4">
                             {% if forloop.counter == 1 %} 
@@ -214,8 +203,8 @@
                             {% endif %}
                         </div>
                             
-                        <h3 class="text-xl font-semibold mb-3 text-gray-800">{{ propuesta.titulo }}</h3>
-                        <p class="text-gray-600 mb-4">{{ propuesta.descripcion }}</p>
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800 dark:text-gray-100">{{ propuesta.titulo }}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">{{ propuesta.descripcion }}</p>
                     </div>
                 </div>
                 {% endfor %}         
@@ -233,23 +222,23 @@
                     participativo y lleno de oportunidades para crecer y aprender.
                 </p>
                 
-                <div class="bg-white rounded-2xl p-8 glass-effect text-gray-800 mb-8">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 glass-effect text-gray-800 dark:text-gray-100 mb-8">
                     <h3 class="text-2xl font-semibold mb-4">¿Por qué votar por mí?</h3>
                     <div class="grid md:grid-cols-3 gap-6">
                         <div class="text-center">
                             <div class="text-3xl mb-2">🎯</div>
                             <h4 class="font-semibold">Comprometido</h4>
-                            <p class="text-sm">Con el cambio real</p>
+                            <p class="text-sm dark:text-gray-300">Con el cambio real</p>
                         </div>
                         <div class="text-center">
                             <div class="text-3xl mb-2">👥</div>
                             <h4 class="font-semibold">Representativo</h4>
-                            <p class="text-sm">De todos los estudiantes</p>
+                            <p class="text-sm dark:text-gray-300">De todos los estudiantes</p>
                         </div>
                         <div class="text-center">
                             <div class="text-3xl mb-2">✨</div>
                             <h4 class="font-semibold">Innovador</h4>
-                            <p class="text-sm">En propuestas y soluciones</p>
+                            <p class="text-sm dark:text-gray-300">En propuestas y soluciones</p>
                         </div>
                     </div>
                 </div>
@@ -264,7 +253,7 @@
     </section>
 
     
-    <footer class="bg-gray-900 text-white py-12">
+    <footer class="bg-gray-900 dark:bg-black text-white py-12">
         <div class="container mx-auto px-4 text-center">
             <div class="mb-6">
                 <h4 class="text-2xl font-semibold mb-2">
@@ -282,10 +271,10 @@
 
     
     <div id="proposalModal" class="proposal-modal">
-        <div class="proposal-modal-content">
-            <div class="flex justify-between items-center p-6 border-b">
-                <h3 id="modalTitle" class="text-2xl font-semibold"></h3>
-                <button onclick="closeProposalModal()" class="text-gray-500 hover:text-gray-700">
+        <div class="proposal-modal-content bg-white dark:bg-gray-900">
+            <div class="flex justify-between items-center p-6 border-b dark:border-gray-700">
+                <h3 id="modalTitle" class="text-2xl font-semibold dark:text-white"></h3>
+                <button onclick="closeProposalModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white">
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
@@ -355,11 +344,11 @@
                     </div>
                     {% endif %}
                     <div class="prose max-w-none">
-                        <p class="text-lg text-gray-700">{{ propuesta.descripcion }}</p>
+                        <p class="text-lg text-gray-700 dark:text-gray-300">{{ propuesta.descripcion }}</p>
                         {% if propuesta.descripcion_completa %}
-                        <div class="mt-6 pt-6 border-t">
-                            <h4 class="text-xl font-semibold mb-4">Detalles de la propuesta:</h4>
-                            <div class="text-gray-700">{{ propuesta.descripcion_completa|linebreaks }}</div>
+                        <div class="mt-6 pt-6 border-t dark:border-gray-700">
+                            <h4 class="text-xl font-semibold mb-4 dark:text-white">Detalles de la propuesta:</h4>
+                            <div class="text-gray-700 dark:text-gray-300">{{ propuesta.descripcion_completa|linebreaks }}</div>
                         </div>
                         {% endif %}
                     </div>
@@ -414,11 +403,50 @@
         window.addEventListener('scroll', () => {
             const header = document.querySelector('header');
             if (window.scrollY > 50) {
-                header.classList.add('backdrop-blur-md', 'bg-white/90');
+                // dark:bg-gray-900/90
+                header.classList.add('backdrop-blur-md', 'bg-white/90', 'dark:bg-gray-900/90');
+                header.classList.remove('dark:bg-gray-900'); // Quita el fondo fijo para que aplique el semi-transparente
             } else {
-                header.classList.remove('backdrop-blur-md', 'bg-white/90');
+                // dark:bg-gray-900
+                header.classList.remove('backdrop-blur-md', 'bg-white/90', 'dark:bg-gray-900/90');
+                header.classList.add('dark:bg-gray-900'); // Asegura que el fondo oscuro fijo esté cuando se está arriba
             }
         });
+    </script>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', (event) => {
+        const toggleButton = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        const icon = document.getElementById('theme-icon');
+        
+        function updateIcon() {
+            if (icon) {
+                if (htmlElement.classList.contains('dark')) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+            }
+        }
+
+        if (toggleButton) {
+            updateIcon(); 
+            
+            toggleButton.addEventListener('click', () => {
+                if (htmlElement.classList.contains('dark')) {
+                    htmlElement.classList.remove('dark');
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    htmlElement.classList.add('dark');
+                    localStorage.setItem('theme', 'dark');
+                }
+                updateIcon();
+            });
+        }
+    });
     </script>
 </body>
 

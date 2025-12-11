@@ -160,33 +160,51 @@ def votante_view(request):
     usuario = Usuario.objects.get(idUsuario=votante_id)
     query = request.GET.get('q', '')
 
-    # Traer solo candidatos reales (no el voto en blanco)
-    candidatos = (
-        Candidato.objects
-        .select_related('usuario')
-        .filter(es_blanco=False)
-        .distinct()
-    )
+    # 1. Obtener la jornada del votante logueado y validar que exista
+    jornada_votante = usuario.Jornada
 
-    # Filtro por nombre del usuario asociado al candidato
-    if query:
-        candidatos = candidatos.filter(
-            usuario__nombres_usuario__icontains=query
+    # 🚨 Validación Crítica 🚨
+    if not jornada_votante:
+        # Si el votante no tiene jornada, no puede votar.
+        messages.error(request, "⚠️ Tu usuario no tiene asignada una Jornada. Contacta al administrador.")
+        candidatos = Candidato.objects.none() # Lista vacía
+        jornada_nombre = "No Asignada"
+    else:
+        # Usamos el objeto Jornada para el filtrado seguro
+        jornada_nombre = jornada_votante.tipo_jornada
+        
+        # 2. Aplicar el filtro de jornada al queryset de candidatos
+        candidatos = (
+            Candidato.objects
+            .select_related('usuario', 'usuario__Jornada') 
+            .filter(es_blanco=False)
+            # 🚨 FILTRO CORREGIDO Y ROBUSTO 🚨
+            # Filtramos solo candidatos cuya Jornada coincida con la del votante.
+            .filter(usuario__Jornada=jornada_votante) 
+            .distinct()
         )
 
-    # Traer el candidato especial "voto en blanco"
+        # Filtro por nombre del usuario asociado al candidato
+        if query:
+            candidatos = candidatos.filter(
+                usuario__nombres_usuario__icontains=query
+            )
+
+    # Traer el candidato especial "voto en blanco" (asumimos que es global)
+    # Nota: Si el voto en blanco debe ser por Jornada, este filtro también debe cambiar.
     candidato_blanco = Candidato.objects.filter(es_blanco=True).first()
     paginator = Paginator(candidatos, 6)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
-    if not page_obj.object_list:
-        messages.warning(request, "⚠️ No hay candidatos disponibles por el momento.")
+    if not page_obj.object_list and jornada_votante:
+        messages.warning(request, f"⚠️ No hay candidatos disponibles para la jornada {jornada_nombre}.")
 
     return render(request, 'appVotante/panel_votante.html', {
         'page_obj': page_obj,
         'query': query,
         'nombre_usuario': usuario.nombres_usuario,
+        'jornada_nombre': jornada_nombre, 
         'candidato_blanco_id': candidato_blanco.idCandidato if candidato_blanco else None
     })
 
