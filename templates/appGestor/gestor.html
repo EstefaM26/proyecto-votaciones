@@ -10,6 +10,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
     <link rel="shortcut icon" href="{% static 'img/cgti.png' %}" type="image/x-icon">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="{% static 'css/stilo.css' %}">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -51,7 +52,7 @@
                         </div>
                         <div>
                             <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Candidatos</p>
-                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{candidatos}}</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100" id="totalCandidatos">{{candidatos}}</p>
                         </div>
                     </div>
                     <div class="mt-4">
@@ -71,7 +72,7 @@
                         </div>
                         <div>
                             <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Votantes Registrados</p>
-                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{votantes}}</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100" id="totalVotantes">{{votantes}}</p>
                         </div>
                     </div>
                     <div class="mt-4">
@@ -84,14 +85,14 @@
                     </div>
                 </div>
                 
-                <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6 card dark:text-gray-100">
+                <div class="bg-white rounded-lg shadow-sm p-6 card">
                     <div class="flex items-center">
                         <div class="p-3 rounded-full bg-purple-100 mr-4">
                             <i class="fas fa-vote-yea text-purple-500 text-xl"></i>
                         </div>
                         <div>
                             <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Votos Realizados</p>
-                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{votos}}</p>
+                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100" id="totalVotos">{{votos}}</p>
                         </div>
                     </div>
                     <div class="mt-4">
@@ -103,30 +104,33 @@
                         </div>
                     </div>
                 </div>
-                
-                <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6 card dark:text-gray-100">
-                    <div class="flex items-center">
-                        <div class="p-3 rounded-full bg-yellow-100 mr-4">
-                            <i class="fas fa-clock text-yellow-500 text-xl"></i>
+                <div class=" bg-white rounded-lg shadow-sm p-6 card">
+
+                    <div class = "flex items-center">
+                        <!--Icono-->
+                        <div id = "estado-bg" class = "p-3 rounded-full bg-yellow-100 mr-4">
+                            <i id = "estado-icono" class = "fast fa-calendar-times text-gray-500 text-xl"></i>
                         </div>
+
+                        <!-- Texto Principal-->
                         <div>
-                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Tiempo Restante</p>
-                            <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{tiempo_restante}}</p>
+                            <p id = "estado-titulo" class = "text-sm font-medium text-gray-600">Estado de Votación</p>
+                            <p id = "tiempo-restante" class = "text-2xl font-bold"> --:--:-- </p>
+                            <span id = "detalle-votacion"></span>
                         </div>
-                    </div>
-                    <div class="mt-4">
-                        <div class="flex items-center">
-                            <span class="text-red-500 text-sm font-medium flex items-center">
-                                <i class="fas fa-calendar-day mr-1"></i> Finaliza:
+                    </div>    
+            
+                    <!-- Detalle -->
+                    <div class = "mt-4">
+                            <span id = "estado-detalle" class = "text-sm text-gray-500"> 
+                                Sin informacion 
                             </span>
-                            <span class="text-gray-500 dark:text-gray-400 text-sm ml-2">{{ ultima_fecha.fecha_fin|date:"j \\d\\e F, Y"}}</span>
-                        </div>
                     </div>
                 </div>
-            </div>
-            
-            <div class="mt-6 bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6">
-                <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">Acciones Rápidas</h3>
+        
+
+            <div class="col-span-full mt-6 bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Acciones Rápidas</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     
                     <a href="{% url 'appGestor:votantes' %}" 
@@ -170,7 +174,7 @@
                 </div>
             </div>
             
-            <div class="mt-6 bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6">
+            <div class="col-span-full mt-6 bg-white rounded-lg shadow-sm p-6">
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">Otras Acciones</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     
@@ -250,8 +254,6 @@
     </div>
     {% endfor %}
     {% endif %}
-    
-    <script src="{% static 'js/index.js' %}"></script>
 
 <template id="modal-fechas-template">
     <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -266,19 +268,41 @@
             </div>
             
             <form id="form-fechas-votacion">
-                <div class="space-y-2 text-center m-10">
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rango de Fechas</label>
+            <div class="space-y-6 p-6">
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Rango de Fechas</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <i class="far fa-calendar-alt text-gray-400"></i>
                         </div>
                         <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
-
-                        <input type="text" id="rango-fechas" name="rango_fechas" class="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Selecciona un rango de fechas" readonly>
-                        <input type="hidden" name="fecha_inicio" id="fecha_inicio">
-                        <input type="hidden" name="fecha_fin" id="fecha_fin">
+                        <input type="text" id="rango-fechas" name="rango_fechas" class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Selecciona un rango de fechas" readonly>
                     </div>
                 </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700">Hora de Inicio</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="far fa-clock text-gray-400"></i>
+                            </div>
+                            <input type="time" id="hora-inicio" name="hora_inicio" class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent" value="08:00">
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700">Hora de Fin</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="far fa-clock text-gray-400"></i>
+                            </div>
+                            <input type="time" id="hora-fin" name="hora_fin" class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent" value="17:00">
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" name="fecha_inicio" id="fecha_inicio">
+                <input type="hidden" name="fecha_fin" id="fecha_fin">
+            </div>
                     
                 <div class="flex justify-center space-x-6 pt-6 pb-4 border-t border-gray-100 dark:border-gray-800">
                     <button 
@@ -300,6 +324,8 @@
         </div>
     </div>
 </template>
+
+
    
 {% block extra_js %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -344,6 +370,59 @@ document.addEventListener('DOMContentLoaded', (event) => {
 });
 </script>
 {% endblock %}
+
+
+
+
+<script>
+let intervalo = null;
+
+function iniciarContador(fechaObjetivo) {
+    const el = document.getElementById("tiempo-restante");
+    if (!el) return;
+
+    clearInterval(intervalo);
+
+    function tick() {
+        const ahora = new Date();
+        const diff = fechaObjetivo - ahora;
+
+        if (diff <= 0) {
+            el.textContent = "00:00:00";
+            clearInterval(intervalo);
+            return;
+        }
+
+        const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+
+        el.textContent = `${h}:${m}:${s}`;
+    }
+
+    tick();
+    intervalo = setInterval(tick, 1000);
+}
+
+async function cargarDashboard() {
+    const res = await fetch("/gestor/api/dashboard/");
+    const data = await res.json();
+
+    document.getElementById("detalle-votacion").textContent = data.detalle || "";
+
+    if (data.estado_votacion === "terminar" && data.fin) {
+        iniciarContador(new Date(data.fin));
+    }
+
+    if (data.estado_votacion === "iniciar" && data.inicio) {
+        iniciarContador(new Date(data.inicio));
+    }
+}
+
+document.addEventListener("DOMContentLoaded", cargarDashboard);
+</script>
+
+
 
 
 </body>

@@ -39,9 +39,12 @@
                dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 transition-colors">
         <i id="theme-icon" class="fas fa-moon"></i>
     </button>
+
     {% include 'components/menu.html' %}
+
     <div class="flex-1 overflow-x-hidden overflow-y-auto">
         {% include 'components/header.html' %}
+
         <main class="p-6">
             <div class="mb-8 bg-yellow-50 dark:bg-yellow-900 border-l-4 border-yellow-400 dark:border-yellow-700 p-4 rounded-r-lg">
                 <div class="flex">
@@ -59,24 +62,25 @@
                     </div>
                 </div>
             </div>
+
             <div class="container mx-auto px-4">
                 <div class="text-center mb-8">
                     <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">Votantes Registrados</h2>
                 </div>
+
                 <div class="text-center mb-8">
                     <form method="get" action="" class="mb-4 flex">
                         <input type="text" name="q" value="{{ query }}" placeholder="Buscar votante, nombre, documento, numero de ficha"
                             class="border px-4 py-2 rounded-l w-full dark:bg-gray-700 dark:text-white dark:border-gray-600">
                         <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-r">Buscar</button>
                     </form>
-
                 </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {% for votante in votantes %}
                     <div
                         class="bg-white dark:bg-gray-900 rounded-xl shadow-lg border border-gray-100 dark:border-gray-800 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 dark:hover:shadow-green-500/10">
                         <div class="relative">
-
                             <div
                                 class="absolute top-3 right-3 bg-green-600 text-white px-2 py-1 rounded-full text-xs font-semibold">
                                 {{votante.idUsuario}}
@@ -90,7 +94,13 @@
                             <p class="text-gray-600 dark:text-gray-400 mb-1">
                                 <span class="font-medium">Documento:</span> {{votante.numero_documento}}
                             </p>
-                            <p class="text-green-700 font-semibold mb-4">Ficha: {{ votante.Ficha.numeroFicha }}</p>
+                            
+                            <p class="text-green-700 font-semibold">Ficha: {{ votante.Ficha.numeroFicha }}</p>
+                            
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">
+                                <span class="font-semibold">Jornada:</span> {{ votante.Jornada.tipo_jornada }}
+                            </p>
+                           
                            <button type="button" onclick="volverCandidato('{{ votante.idUsuario }}')" 
                               class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,6 +115,7 @@
                     </div>
                     {% endfor %}
                 </div>
+
                <div class="flex justify-center mt-4 space-x-4">
                     {% if votantes.has_previous %}
                     <a href="?page=1{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 dark:text-gray-300 rounded">
@@ -155,7 +166,6 @@
                     <label class="block text-lg font-bold text-gray-700 dark:text-gray-200 mb-2 text-center">Propuestas *</label>
                     
                     <div id="propuestas-container" class="space-y-3">
-                        
                         <div data-index="1">
                             <label for="propuesta_txt_1" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Propuesta 1 </label>
                             <textarea name="propuesta_txt_1" id="propuesta_txt_1" rows="2" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2 focus:ring-green-500 focus:border-green-500" required></textarea>
@@ -199,11 +209,9 @@
                     <div class="mt-4 flex justify-center space-x-4">
                         <button type="button" onclick="agregarCualidad()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
                             <i class="fas fa-plus"></i>
-                            
                         </button>
                         <button type="button" onclick="removerCualidad()" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 flex items-center space-x-2 text-sm">
                             <i class="fas fa-minus"></i>
-                            
                         </button>
                     </div>
                 </div>
@@ -217,8 +225,6 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Video *</label>
                     <input type="file" name="video" id="videoInput" accept="video/*" class="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg p-2">
-                    
-                    {# 🟢 ELEMENTO DE PREVISUALIZACIÓN DE VIDEO #}
                     <video id="previewVideo" class="hidden w-full h-auto mt-2 rounded-lg border object-cover mx-auto" controls></video>
                 </div>
                 
@@ -240,7 +246,11 @@
 
 
 <script>
-// --- Variables Globales ---
+/**
+ * SCRIPTS DE INTERACCIÓN Y LÓGICA DE NEGOCIO
+ */
+
+// Variables globales para el manejo del modal y contadores de campos dinámicos
 const modal = document.getElementById("modalCandidato");
 const modalBox = modal.querySelector(".bg-white"); 
 const form = document.getElementById("formCandidato");
@@ -248,7 +258,10 @@ const form = document.getElementById("formCandidato");
 let propuesta_count = 3; 
 let cualidad_count = 3;
 
-// --- Funciones de Apertura / Cierre ---
+/**
+ * Función para abrir el modal de registro.
+ * @param {string} idUsuario - El ID del usuario que será postulado.
+ */
 function volverCandidato(idUsuario) {
   document.getElementById("idUsuarioSeleccionado").value = idUsuario;
   modal.classList.remove("hidden");
@@ -258,6 +271,9 @@ function volverCandidato(idUsuario) {
   }, 50);
 }
 
+/**
+ * Función para cerrar el modal.
+ */
 function cerrarModal() {
   modalBox.classList.add("scale-95", "opacity-0");
   setTimeout(() => modal.classList.add("hidden"), 150);
@@ -268,9 +284,11 @@ window.addEventListener("click", (e) => {
     if (e.target === modal) cerrarModal(); 
 });
 
-// --- Previews de archivos ---
+/**
+ * LÓGICA DE PREVISUALIZACIÓN DE ARCHIVOS
+ */
 
-// Foto Preview
+// Previsualización de imagen de perfil
 document.getElementById("fotoInput").addEventListener("change", e => {
   const file = e.target.files[0];
   const preview = document.getElementById("previewFoto");
@@ -282,30 +300,32 @@ document.getElementById("fotoInput").addEventListener("change", e => {
   }
 });
 
-// 🟢 VIDEO Preview (NUEVA FUNCIÓN)
+// Previsualización de video de presentación
 document.getElementById("videoInput").addEventListener("change", e => {
   const file = e.target.files[0];
   const preview = document.getElementById("previewVideo");
   if (file) {
     preview.src = URL.createObjectURL(file);
     preview.classList.remove("hidden");
-    preview.load(); // Asegura que el video se cargue
+    preview.load(); 
   } else {
     preview.classList.add("hidden");
-    preview.src = ""; // Limpiar el src
+    preview.src = ""; 
   }
 });
 
 
-// --- LÓGICA DE PROPUESTAS DINÁMICAS ---
+/**
+ * MANEJO DINÁMICO DE PROPUESTAS
+ */
 
+// Función para insertar un nuevo campo de propuesta en el DOM
 function agregarPropuesta() {
     propuesta_count++;
     const container = document.getElementById('propuestas-container'); 
     
     const nuevaPropuestaDiv = document.createElement('div');
     nuevaPropuestaDiv.setAttribute('data-index', propuesta_count);
-    // Agregando dark:border-gray-600
     nuevaPropuestaDiv.className = 'mt-3 pt-3 border-t border-dashed border-gray-300 dark:border-gray-600';
     nuevaPropuestaDiv.innerHTML = `
         <label for="propuesta_txt_${propuesta_count}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -330,6 +350,7 @@ function agregarPropuesta() {
     document.getElementById(`propuesta_txt_${propuesta_count}`).focus();
 }
 
+// Función para remover el último campo de propuesta (mínimo 3)
 function removerPropuesta() {
     if (propuesta_count > 3) {
         const container = document.getElementById('propuestas-container');
@@ -349,15 +370,17 @@ function removerPropuesta() {
 }
 
 
-// --- LÓGICA DE CUALIDADES DINÁMICAS ---
+/**
+ * MANEJO DINÁMICO DE CUALIDADES
+ */
 
+// Función para insertar un nuevo campo de cualidad en el DOM
 function agregarCualidad() {
     cualidad_count++;
     const container = document.getElementById('cualidades-container'); 
 
     const nuevaCualidadDiv = document.createElement('div');
     nuevaCualidadDiv.setAttribute('data-index', cualidad_count);
-    // Agregando dark:border-gray-600
     nuevaCualidadDiv.className = 'mt-3 pt-3 border-t border-dashed border-gray-300 dark:border-gray-600';
     nuevaCualidadDiv.innerHTML = `
         <label for="cualidad_txt_${cualidad_count}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -382,6 +405,7 @@ function agregarCualidad() {
     document.getElementById(`cualidad_txt_${cualidad_count}`).focus();
 }
 
+// Función para remover el último campo de cualidad (mínimo 3)
 function removerCualidad() {
     if (cualidad_count > 3) {
         const container = document.getElementById('cualidades-container');
@@ -401,12 +425,15 @@ function removerCualidad() {
 }
 
 
-// --- VALIDACIÓN Y ENVÍO DEL FORMULARIO ---
+/**
+ * VALIDACIÓN DE CLIENTE Y ENVÍO ASÍNCRONO (AJAX)
+ */
 form.addEventListener("submit", (e) => {
   e.preventDefault();
 
   const submitButton = document.querySelector('button[form="formCandidato"][type="submit"]');
 
+  // Recolección de inputs dinámicos para validación
   const propuestasInputs = Array.from(document.querySelectorAll('textarea[name^="propuesta_txt_"]'));
   const cualidadesInputs = Array.from(document.querySelectorAll('input[name^="cualidad_txt_"]')); 
   
@@ -417,12 +444,12 @@ form.addEventListener("submit", (e) => {
   let propuestasValidas = 0;
   let cualidadesValidas = 0;
 
-  // Limpiar estilos previos
+  // Limpieza de estados visuales de error previos
   [...propuestasInputs, ...cualidadesInputs, foto, video].forEach(el => {
     el.classList.remove("border-red-500", "border-green-500");
   });
 
-  // VALIDAR PROPUESTAS
+  // Validación de contenido de las propuestas
   propuestasInputs.forEach(propuesta => {
       const isInitial = propuesta.id === 'propuesta_txt_1' || propuesta.id === 'propuesta_txt_2' || propuesta.id === 'propuesta_txt_3';
       const value = propuesta.value.trim();
@@ -443,7 +470,7 @@ form.addEventListener("submit", (e) => {
       errores.push("Debes enviar y describir al menos 3 propuestas válidas (mínimo 10 caracteres c/u).");
   }
   
-  // VALIDAR CUALIDADES
+  // Validación de contenido de las cualidades
   cualidadesInputs.forEach(cualidad => {
     const isInitial = cualidad.id === 'cualidad_txt_1' || cualidad.id === 'cualidad_txt_2' || cualidad.id === 'cualidad_txt_3';
     const value = cualidad.value.trim();
@@ -465,7 +492,7 @@ form.addEventListener("submit", (e) => {
       errores.push("Debes enviar al menos 3 cualidades válidas (mínimo 5 caracteres c/u).");
   }
 
-  // VALIDACIONES RESTANTES
+  // Validación de archivos requeridos
   if (!foto.files.length) {
     errores.push("Debes subir una foto del candidato.");
     foto.classList.add("border-red-500");
@@ -474,7 +501,7 @@ form.addEventListener("submit", (e) => {
   if (video.files.length) video.classList.add("border-green-500");
 
 
-  // Mostrar errores y detener
+  // Si hay errores, se muestran mediante SweetAlert y se detiene el envío
   if (errores.length > 0) {
     Swal.fire({
       icon: "error",
@@ -484,7 +511,7 @@ form.addEventListener("submit", (e) => {
     return;
   }
   
-  // ENVÍO AJAX
+  // Preparación de los datos para envío mediante FormData (soporte para archivos)
   if (submitButton) {
       submitButton.disabled = true;
       submitButton.textContent = 'Enviando...';
@@ -497,6 +524,7 @@ form.addEventListener("submit", (e) => {
   const formData = new FormData(e.target);
   const csrftoken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
 
+  // Petición Fetch a la vista de Django
   fetch("{% url 'appCandidato:volver_candidato' %}", {
     method: "POST",
     headers: { "X-CSRFToken": csrftoken },
@@ -513,6 +541,7 @@ form.addEventListener("submit", (e) => {
      return res.json();
   })
   .then(data => {
+    // Respuesta exitosa o controlada del servidor
     if (data.ok) {
       Swal.fire("¡Candidato registrado!", data.msg, "success")
         .then(() => location.reload());
@@ -521,6 +550,7 @@ form.addEventListener("submit", (e) => {
     }
   })
   .catch((error) => {
+    // Manejo de errores de conexión o servidor
     console.error(error);
     if (submitButton) {
         submitButton.disabled = false;
@@ -532,7 +562,9 @@ form.addEventListener("submit", (e) => {
 });
 
 
-// 🟢 3. LÓGICA MODO OSCURO: Script de activación 🟢
+/**
+ * LÓGICA DEL INTERRUPTOR DE MODO OSCURO (UI)
+ */
 document.addEventListener('DOMContentLoaded', (event) => {
     const toggleButton = document.getElementById('theme-toggle');
     const htmlElement = document.documentElement;
